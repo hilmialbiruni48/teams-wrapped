@@ -32,7 +32,8 @@ export async function GET(request: NextRequest) {
   try {
     const tokenData = await exchangeCodeForToken(code, codeVerifier);
 
-    const redirectUrl = new URL('/wrapped?source=live', request.url);
+    const year = request.cookies.get('oauth_year')?.value || '2025';
+    const redirectUrl = new URL(`/wrapped?source=live&year=${year}`, request.url);
     const response = NextResponse.redirect(redirectUrl);
 
     // Secure token cookie (HttpOnly, Secure, Lax)
@@ -47,6 +48,7 @@ export async function GET(request: NextRequest) {
     // Clean up one-time auth cookies
     response.cookies.delete('oauth_state');
     response.cookies.delete('code_verifier');
+    response.cookies.delete('oauth_year');
 
     return response;
   } catch (err: unknown) {

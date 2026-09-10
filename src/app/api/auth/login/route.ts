@@ -27,8 +27,12 @@ export async function GET(request: NextRequest) {
     maxAge: 60 * 10, // 10 minutes
   };
 
+  const { searchParams } = new URL(request.url);
+  const year = searchParams.get('year') || '2025';
+
   response.cookies.set('oauth_state', state, cookieOptions);
   response.cookies.set('code_verifier', codeVerifier, cookieOptions);
+  response.cookies.set('oauth_year', year, cookieOptions);
 
   return response;
 }

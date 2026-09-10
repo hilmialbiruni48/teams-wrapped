@@ -7,6 +7,7 @@ import { SecurityGuideModal } from './SecurityGuideModal';
 
 export const LandingHero: React.FC = () => {
   const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const [selectedYear, setSelectedYear] = useState<number>(2025);
 
   return (
     <div className="relative min-h-screen bg-[#0A0912] text-white flex flex-col items-center justify-between px-4 py-8 md:py-16 overflow-hidden">
@@ -60,25 +61,43 @@ export const LandingHero: React.FC = () => {
           Berapa ratus jam kamu habiskan di meeting? Siapa rekan kerja yang paling sering satu room? Temukan persona dan statistik meeting-mu tahun ini.
         </p>
 
+        {/* Year Selector */}
+        <div className="flex items-center justify-center gap-2 mb-6 p-1 rounded-2xl bg-white/5 border border-white/10 animate-slide-up">
+          <span className="text-xs font-semibold text-gray-400 pl-3 pr-1">Pilih Tahun:</span>
+          {[2024, 2025, 2026].map((y) => (
+            <button
+              key={y}
+              onClick={() => setSelectedYear(y)}
+              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                selectedYear === y
+                  ? 'bg-gradient-to-r from-[#5B5FC7] to-[#7F85F5] text-white shadow-md shadow-[#5B5FC7]/40'
+                  : 'text-gray-400 hover:text-white hover:bg-white/5'
+              }`}
+            >
+              {y}
+            </button>
+          ))}
+        </div>
+
         {/* CTA Buttons */}
         <div className="flex flex-col sm:flex-row items-center gap-4 w-full max-w-md mb-12 animate-slide-up">
           {/* Real Connect Button */}
           <Link
-            href="/api/auth/login"
+            href={`/api/auth/login?year=${selectedYear}`}
             className="w-full sm:flex-1 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-[#5B5FC7] via-[#686CDA] to-[#7F85F5] hover:from-[#6B70E8] hover:to-[#9296F8] text-white font-bold text-sm shadow-xl shadow-[#5B5FC7]/40 flex items-center justify-center gap-2 active:scale-95 transition-all group"
           >
             <Calendar className="w-4 h-4 text-white/90" />
-            <span>Connect Microsoft Teams</span>
+            <span>Connect Teams ({selectedYear})</span>
             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
           </Link>
 
           {/* Interactive Demo Button */}
           <Link
-            href="/wrapped?source=demo"
+            href={`/wrapped?source=demo&year=${selectedYear}`}
             className="w-full sm:flex-1 py-3.5 px-6 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-bold text-sm border border-white/15 flex items-center justify-center gap-2 active:scale-95 transition-all"
           >
             <Play className="w-4 h-4 fill-white" />
-            <span>Try Interactive Demo</span>
+            <span>Try Demo ({selectedYear})</span>
           </Link>
         </div>
 
