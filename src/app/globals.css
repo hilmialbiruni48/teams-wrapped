@@ -1,109 +1,138 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0B0A12;
-  --foreground: #F3F4F6;
-  --teams-purple: #5B5FC7;
-  --teams-purple-light: #7F85F5;
-  --teams-dark: #141322;
-  --teams-card: rgba(26, 24, 43, 0.75);
+  /* Teams Core Palette */
+  --teams-primary: #5B5FC7;
+  --teams-dark: #464EB8;
+  --teams-deep: #1F1B3E;
+  --teams-periwinkle: #8B95F6;
+  --teams-light: #ECEEFE;
+  --teams-ice: #D5DBFC;
+  
+  /* Neo-Brutalist High-Voltage Accents */
+  --neo-yellow: #FFE600;
+  --neo-cyan: #00F0FF;
+  --neo-mint: #00D2A0;
+  --neo-coral: #FF4757;
+  --neo-pink: #FF6584;
+  --neo-black: #0E0D17;
+  --neo-white: #FFFFFF;
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  background-color: #ECEEFE;
+  color: #0E0D17;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   overflow-x: hidden;
+}
+
+/* Neo-Brutalist Core Styles */
+.neo-box {
+  background: #FFFFFF;
+  border: 3.5px solid #000000;
+  box-shadow: 5px 5px 0px 0px #000000;
+}
+
+.neo-box-sm {
+  border: 2.5px solid #000000;
+  box-shadow: 3px 3px 0px 0px #000000;
+}
+
+.neo-box-lg {
+  border: 4px solid #000000;
+  box-shadow: 8px 8px 0px 0px #000000;
+}
+
+.neo-box-purple {
+  background: #5B5FC7;
+  border: 3.5px solid #000000;
+  box-shadow: 5px 5px 0px 0px #000000;
+  color: #FFFFFF;
+}
+
+.neo-box-yellow {
+  background: #FFE600;
+  border: 3px solid #000000;
+  box-shadow: 4px 4px 0px 0px #000000;
+  color: #000000;
+}
+
+.neo-box-mint {
+  background: #00D2A0;
+  border: 3px solid #000000;
+  box-shadow: 4px 4px 0px 0px #000000;
+  color: #000000;
+}
+
+.neo-box-coral {
+  background: #FF4757;
+  border: 3px solid #000000;
+  box-shadow: 4px 4px 0px 0px #000000;
+  color: #FFFFFF;
+}
+
+.neo-btn {
+  border: 3px solid #000000;
+  box-shadow: 4px 4px 0px 0px #000000;
+  transition: all 0.12s ease-in-out;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.neo-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px 0px #000000;
+}
+
+.neo-btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0px 0px 0px 0px #000000;
+}
+
+.neo-badge {
+  border: 2px solid #000000;
+  box-shadow: 2px 2px 0px 0px #000000;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 /* Custom scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 10px;
 }
 ::-webkit-scrollbar-track {
-  background: #0B0A12;
+  background: #ECEEFE;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2D2B4A;
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
   background: #5B5FC7;
+  border: 2px solid #000000;
 }
 
-/* Keyframe animations for Spotify-style story dynamics */
-@keyframes float {
-  0%, 100% {
-    transform: translateY(0px) rotate(0deg);
+/* Animations */
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
   }
-  50% {
-    transform: translateY(-8px) rotate(1deg);
+  to {
+    transform: rotate(360deg);
   }
 }
 
-@keyframes pulseGlow {
+@keyframes pulseBorder {
   0%, 100% {
-    opacity: 0.4;
     transform: scale(1);
   }
   50% {
-    opacity: 0.8;
-    transform: scale(1.05);
+    transform: scale(1.03);
   }
 }
 
-@keyframes popIn {
-  0% {
-    opacity: 0;
-    transform: scale(0.85) translateY(15px);
-  }
-  70% {
-    transform: scale(1.02) translateY(-2px);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
+.animate-spin-slow {
+  animation: spinSlow 24s linear infinite;
 }
 
-@keyframes slideUpFade {
-  0% {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-float {
-  animation: float 5s ease-in-out infinite;
-}
-
-.animate-pulse-glow {
-  animation: pulseGlow 4s ease-in-out infinite;
-}
-
-.animate-pop-in {
-  animation: popIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.animate-slide-up {
-  animation: slideUpFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.glass-panel {
-  background: rgba(24, 22, 40, 0.65);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(127, 133, 245, 0.15);
-}
-
-.glass-panel-glow {
-  background: rgba(28, 25, 48, 0.8);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(127, 133, 245, 0.3);
-  box-shadow: 0 10px 30px -10px rgba(91, 95, 199, 0.3);
+.animate-pulse-border {
+  animation: pulseBorder 3s ease-in-out infinite;
 }

@@ -2,153 +2,135 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Sparkles, ShieldCheck, Play, ArrowRight, Lock, Calendar, Users, Coffee, HelpCircle, Layers } from 'lucide-react';
+import { Sparkles, ShieldCheck, Play, ArrowRight, Calendar, Video } from 'lucide-react';
 import { SecurityGuideModal } from './SecurityGuideModal';
 
 export const LandingHero: React.FC = () => {
   const [isGuideOpen, setIsGuideOpen] = useState(false);
 
   return (
-    <div className="relative min-h-screen bg-[#0A0912] text-white flex flex-col items-center justify-between px-4 py-8 md:py-16 overflow-hidden">
-      {/* Background radial glow */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-gradient-to-b from-[#5B5FC7]/25 via-[#464775]/10 to-transparent blur-[120px] pointer-events-none" />
-      <div className="absolute -bottom-20 right-0 w-[500px] h-[500px] bg-fuchsia-600/10 blur-[140px] pointer-events-none" />
-
+    <div className="relative min-h-screen bg-[#ECEEFE] text-black flex flex-col items-center justify-between px-4 py-8 md:py-14 select-none">
       {/* Top Navbar */}
-      <header className="w-full max-w-5xl flex items-center justify-between z-10 px-2 mb-12">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-2xl bg-gradient-to-tr from-[#464775] via-[#5B5FC7] to-[#7F85F5] flex items-center justify-center shadow-lg shadow-[#5B5FC7]/30 border border-white/20">
-            <span className="text-sm font-black tracking-tighter">TW</span>
+      <header className="w-full max-w-5xl flex items-center justify-between z-10 px-2 mb-10">
+        <div className="flex items-center gap-3">
+          <div className="w-11 h-11 rounded-2xl bg-[#5B5FC7] border-[3px] border-black shadow-[3px_3px_0px_0px_#000] flex items-center justify-center">
+            <span className="text-xl font-black text-white tracking-tighter">T</span>
           </div>
           <div>
-            <span className="font-extrabold text-base tracking-tight text-white block leading-none">
-              Teams Wrapped 2026
+            <span className="font-black text-lg tracking-tight uppercase block leading-none text-black">
+              Teams Wrapped
             </span>
-            <span className="text-[10px] text-[#A6ACF8] font-medium tracking-wide">
-              Microsoft 365 Year in Review
+            <span className="text-[10px] text-[#5B5FC7] font-black uppercase tracking-wider">
+              2026 In Review
             </span>
           </div>
         </div>
 
         <button
           onClick={() => setIsGuideOpen(true)}
-          className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-gray-300 hover:text-white transition-all"
+          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white border-[2.5px] border-black shadow-[3px_3px_0px_0px_#000] text-xs font-black uppercase text-black hover:bg-[#FFE600] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all"
         >
-          <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          <span>Security & Setup Guide</span>
+          <ShieldCheck className="w-4 h-4 text-[#5B5FC7] stroke-[3]" />
+          <span>Security Guide</span>
         </button>
       </header>
 
       {/* Main Hero Content */}
       <main className="w-full max-w-4xl flex flex-col items-center text-center z-10 my-auto">
-        {/* Top Tag */}
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#5B5FC7]/20 border border-[#7F85F5]/30 text-xs font-bold text-[#C5C8FA] mb-6 shadow-inner animate-pop-in">
-          <Sparkles className="w-3.5 h-3.5 text-yellow-300" />
-          <span>Teams Wrapped 2026 • Tahun Ini</span>
+        {/* Top Tag Sticker */}
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFE600] border-[2.5px] border-black shadow-[3px_3px_0px_0px_#000] text-xs font-black uppercase text-black mb-5 transform -rotate-1">
+          <Sparkles className="w-4 h-4" />
+          <span>Spotify Wrapped Style for Microsoft Teams</span>
         </div>
 
         {/* Hero Title */}
-        <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-white mb-6 max-w-3xl leading-[1.1] animate-pop-in">
-          Unwrap Your Year in{' '}
-          <span className="bg-gradient-to-r from-[#8B8FF8] via-[#C084FC] to-[#F472B6] bg-clip-text text-transparent">
-            Teams Meetings
+        <h1 className="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-black mb-5 max-w-3xl leading-[1.02] uppercase">
+          Unwrap Your Year In{' '}
+          <span className="inline-block bg-[#5B5FC7] text-white px-4 py-1 rounded-2xl border-[3.5px] border-black shadow-[5px_5px_0px_0px_#000] transform rotate-1 mt-1">
+            Teams Calls.
           </span>
         </h1>
 
         {/* Subtitle */}
-        <p className="text-base sm:text-lg text-gray-300 max-w-xl mb-10 leading-relaxed animate-slide-up">
+        <p className="text-sm sm:text-base font-bold text-gray-800 max-w-xl mb-8 leading-relaxed">
           Berapa ratus jam kamu habiskan di meeting tahun 2026? Siapa rekan kerja yang paling sering satu room? Temukan persona dan statistik meeting-mu tahun ini.
         </p>
 
         {/* CTA Buttons */}
-        <div className="flex flex-col sm:flex-row items-center gap-4 w-full max-w-md mb-12 animate-slide-up">
+        <div className="flex flex-col sm:flex-row items-center gap-4 w-full max-w-md mb-10">
           {/* Real Connect Button */}
           <Link
             href="/api/auth/login?year=2026"
-            className="w-full sm:flex-1 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-[#5B5FC7] via-[#686CDA] to-[#7F85F5] hover:from-[#6B70E8] hover:to-[#9296F8] text-white font-bold text-sm shadow-xl shadow-[#5B5FC7]/40 flex items-center justify-center gap-2 active:scale-95 transition-all group"
+            className="w-full sm:flex-1 py-4 px-6 rounded-2xl bg-[#5B5FC7] hover:bg-[#4E52B5] text-white font-black text-sm uppercase tracking-wider border-[3.5px] border-black shadow-[5px_5px_0px_0px_#000000] flex items-center justify-center gap-2 active:translate-x-1 active:translate-y-1 active:shadow-none transition-all group"
           >
-            <Calendar className="w-4 h-4 text-white/90" />
+            <Calendar className="w-4 h-4 stroke-[2.5]" />
             <span>Connect Teams (2026)</span>
-            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+            <ArrowRight className="w-4 h-4 stroke-[3] group-hover:translate-x-1 transition-transform" />
           </Link>
 
           {/* Interactive Demo Button */}
           <Link
             href="/wrapped?source=demo&year=2026"
-            className="w-full sm:flex-1 py-3.5 px-6 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-bold text-sm border border-white/15 flex items-center justify-center gap-2 active:scale-95 transition-all"
+            className="w-full sm:flex-1 py-4 px-6 rounded-2xl bg-white hover:bg-gray-50 text-black font-black text-sm uppercase tracking-wider border-[3.5px] border-black shadow-[5px_5px_0px_0px_#000000] flex items-center justify-center gap-2 active:translate-x-1 active:translate-y-1 active:shadow-none transition-all"
           >
-            <Play className="w-4 h-4 fill-white" />
+            <Play className="w-4 h-4 fill-black stroke-[2]" />
             <span>Try Demo 2026</span>
           </Link>
         </div>
 
-        {/* Floating Feature Badges Preview */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full max-w-3xl mb-12 text-left">
-          <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center text-lg shrink-0">
-              🧟‍♂️
-            </div>
-            <div>
-              <div className="text-xs font-bold text-white">Meeting Personas</div>
-              <div className="text-[10px] text-gray-400">Discover your work style</div>
-            </div>
+        {/* Neo-Brutalist Feature Tiles */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full max-w-3xl mb-10 text-left">
+          {/* Tile 1 */}
+          <div className="p-3.5 rounded-2xl bg-[#FFE600] border-[3px] border-black shadow-[4px_4px_0px_0px_#000] text-black">
+            <div className="text-2xl mb-1">🧟‍♂️</div>
+            <div className="text-xs font-black uppercase">Meeting Persona</div>
+            <div className="text-[10px] font-bold text-black/70">Identitas kerjamu</div>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-pink-500/20 text-pink-300 flex items-center justify-center text-lg shrink-0">
-              👑
-            </div>
-            <div>
-              <div className="text-xs font-bold text-white">Your Work Bestie</div>
-              <div className="text-[10px] text-gray-400">Top collaborator rank</div>
-            </div>
+          {/* Tile 2 */}
+          <div className="p-3.5 rounded-2xl bg-[#00D2A0] border-[3px] border-black shadow-[4px_4px_0px_0px_#000] text-black">
+            <div className="text-2xl mb-1">👑</div>
+            <div className="text-xs font-black uppercase">Work Bestie</div>
+            <div className="text-[10px] font-bold text-black/70">Rekan kerja teratas</div>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-lg shrink-0">
-              🔥
-            </div>
-            <div>
-              <div className="text-xs font-bold text-white">Busiest Days</div>
-              <div className="text-[10px] text-gray-400">Weekly rhythm charts</div>
-            </div>
+          {/* Tile 3 */}
+          <div className="p-3.5 rounded-2xl bg-[#FF4757] border-[3px] border-black shadow-[4px_4px_0px_0px_#000] text-white">
+            <div className="text-2xl mb-1">🔥</div>
+            <div className="text-xs font-black uppercase">Busiest Days</div>
+            <div className="text-[10px] font-bold text-white/80">Rhythm mingguan</div>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-white/5 border border-white/10 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-lg shrink-0">
-              ☕
-            </div>
-            <div>
-              <div className="text-xs font-bold text-white">Coffee Required</div>
-              <div className="text-[10px] text-gray-400">Quirky survival stats</div>
-            </div>
+          {/* Tile 4 */}
+          <div className="p-3.5 rounded-2xl bg-[#8B95F6] border-[3px] border-black shadow-[4px_4px_0px_0px_#000] text-black">
+            <div className="text-2xl mb-1">☕</div>
+            <div className="text-xs font-black uppercase">Coffee Survival</div>
+            <div className="text-[10px] font-bold text-black/70">Statistik seru</div>
           </div>
         </div>
 
-        {/* Security Trust Strip */}
-        <div className="w-full max-w-2xl p-4 rounded-3xl bg-gradient-to-r from-emerald-950/30 via-slate-900/60 to-purple-950/30 border border-emerald-500/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2.5 text-emerald-300">
-            <ShieldCheck className="w-5 h-5 shrink-0" />
-            <span className="font-semibold text-left">
-              100% Aman: Hak Akses Terbatas (Read-Only Kalender) &amp; Tanpa Database Eksternal
-            </span>
+        {/* Security Trust Banner */}
+        <div className="w-full max-w-xl p-3.5 rounded-2xl bg-white border-[3px] border-black shadow-[4px_4px_0px_0px_#000] flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs text-black">
+          <div className="flex items-center gap-2 font-black">
+            <ShieldCheck className="w-5 h-5 text-[#5B5FC7] stroke-[3] shrink-0" />
+            <span>100% Aman: Hak Akses Read-Only &amp; Tanpa Database</span>
           </div>
           <button
             onClick={() => setIsGuideOpen(true)}
-            className="text-xs text-gray-300 hover:text-white underline font-semibold shrink-0"
+            className="text-xs font-black text-[#5B5FC7] underline shrink-0 hover:text-black"
           >
-            Pelajari Selengkapnya
+            Pelajari Keamanan &rarr;
           </button>
         </div>
       </main>
 
       {/* Footer */}
-      <footer className="w-full max-w-5xl flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 pt-8 border-t border-white/5 z-10 gap-3">
+      <footer className="w-full max-w-5xl flex flex-col sm:flex-row items-center justify-between text-xs font-black text-gray-700 pt-6 border-t-[2px] border-black/20 z-10 gap-2 uppercase tracking-wide">
         <div>
-          Teams Wrapped • Built with Next.js App Router (Serverless Ready)
+          Teams Wrapped 2026 • Neo-Brutalist Edition
         </div>
-        <div className="flex items-center gap-4">
-          <button onClick={() => setIsGuideOpen(true)} className="hover:text-gray-300">
+        <div className="flex items-center gap-3">
+          <button onClick={() => setIsGuideOpen(true)} className="hover:underline">
             Arsitektur Keamanan
           </button>
           <span>•</span>
@@ -156,9 +138,9 @@ export const LandingHero: React.FC = () => {
             href="https://learn.microsoft.com/en-us/graph/api/resources/calendar"
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-gray-300"
+            className="hover:underline"
           >
-            Microsoft Graph Docs
+            Microsoft Graph API
           </a>
         </div>
       </footer>

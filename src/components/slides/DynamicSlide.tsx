@@ -10,76 +10,73 @@ interface DynamicSlideProps {
 
 export const DynamicSlide: React.FC<DynamicSlideProps> = ({ stats }) => {
   return (
-    <div className="flex flex-col items-center justify-between h-full text-center px-6 py-8 relative overflow-hidden select-none">
-      {/* Background glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 rounded-full bg-[#5B5FC7]/20 blur-3xl pointer-events-none" />
-
-      {/* Top Header */}
-      <div className="animate-pop-in">
-        <span className="text-xs uppercase tracking-widest text-[#7F85F5] font-bold inline-flex items-center gap-1.5">
-          <Crown className="w-3.5 h-3.5" />
-          The Dynamic
-        </span>
-        <h2 className="text-2xl md:text-3xl font-extrabold text-white mt-1">
-          Organizer vs Invitee
-        </h2>
+    <div className="flex flex-col items-center justify-between h-full text-center px-6 py-8 relative select-none bg-[#5B5FC7] text-white">
+      {/* Top Tag */}
+      <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFE600] border-[2.5px] border-black shadow-[3px_3px_0px_0px_#000] text-[11px] font-black uppercase text-black tracking-wider">
+        <Crown className="w-3.5 h-3.5" />
+        <span>The Dynamic • 2026</span>
       </div>
 
-      {/* Center Main Split Bar */}
-      <div className="my-auto flex flex-col items-center w-full max-w-sm animate-pop-in">
-        {/* Comparison Visual */}
-        <div className="w-full p-4 rounded-3xl bg-white/5 border border-white/10 mb-5">
-          <div className="flex items-center justify-between text-xs font-bold mb-2">
-            <span className="text-violet-300">You Hosted ({stats.organizedCount})</span>
-            <span className="text-cyan-300">You Attended ({stats.invitedCount})</span>
+      {/* Center Comparison Card */}
+      <div className="my-auto flex flex-col items-center w-full max-w-xs">
+        {/* White Neo Box */}
+        <div className="w-full bg-white border-[3.5px] border-black rounded-3xl p-5 shadow-[6px_6px_0px_0px_#000000] text-black mb-3">
+          <div className="text-[11px] font-black uppercase tracking-wider text-gray-500 mb-2">
+            Pembuat vs Peserta
           </div>
 
-          <div className="w-full h-4 rounded-full bg-white/10 overflow-hidden flex p-0.5 border border-white/10">
+          <div className="flex items-center justify-between text-xs font-black uppercase mb-1.5">
+            <span className="text-[#5B5FC7]">Kamu Buat ({stats.organizedCount})</span>
+            <span className="text-[#00D2A0]">Diundang ({stats.invitedCount})</span>
+          </div>
+
+          {/* Chunky Dual Progress Bar */}
+          <div className="w-full h-5 bg-gray-200 border-[2.5px] border-black rounded-full overflow-hidden flex p-0.5 mb-3">
             <div
-              className="h-full rounded-l-full bg-gradient-to-r from-violet-600 to-[#5B5FC7] transition-all duration-1000"
-              style={{ width: `${Math.max(10, Math.min(90, stats.organizedPercentage))}%` }}
+              className="h-full bg-[#5B5FC7] rounded-l-full border-r-[2px] border-black"
+              style={{ width: `${Math.max(15, Math.min(85, stats.organizedPercentage))}%` }}
             />
             <div
-              className="h-full rounded-r-full bg-gradient-to-r from-cyan-500 to-teal-400 transition-all duration-1000"
-              style={{ width: `${100 - Math.max(10, Math.min(90, stats.organizedPercentage))}%` }}
+              className="h-full bg-[#00D2A0] rounded-r-full"
+              style={{ width: `${100 - Math.max(15, Math.min(85, stats.organizedPercentage))}%` }}
             />
           </div>
 
-          <div className="mt-3 text-xs text-gray-300">
-            You organized <span className="font-bold text-violet-300">{stats.organizedPercentage}%</span> of your meetings this year!
-          </div>
+          <p className="text-xs font-bold text-gray-700 leading-tight">
+            Kamu mengorganisir <span className="font-black text-black underline">{stats.organizedPercentage}%</span> dari seluruh meeting-mu di tahun 2026.
+          </p>
         </div>
 
-        {/* 3 Quirky Metric Cards */}
+        {/* 3 Neo-Brutalist Fun Fact Blocks */}
         <div className="grid grid-cols-3 gap-2 w-full">
           {/* Coffee */}
-          <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-center">
-            <Coffee className="w-5 h-5 text-amber-400 mx-auto mb-1" />
-            <div className="text-lg font-black text-white">{stats.coffeeCupsNeeded}</div>
-            <div className="text-[10px] text-gray-400 leading-tight">Cups of Coffee</div>
+          <div className="bg-[#FFE600] border-[2.5px] border-black rounded-2xl p-2.5 shadow-[3px_3px_0px_0px_#000] text-black text-center">
+            <Coffee className="w-5 h-5 mx-auto mb-1 stroke-[2.5]" />
+            <div className="text-lg font-black leading-none">{stats.coffeeCupsNeeded}</div>
+            <div className="text-[9px] font-black uppercase text-black/70 mt-0.5">Kopi</div>
           </div>
 
-          {/* Camera Potential */}
-          <div className="p-3 rounded-2xl bg-blue-500/10 border border-blue-500/20 text-center">
-            <Video className="w-5 h-5 text-blue-400 mx-auto mb-1" />
-            <div className="text-lg font-black text-white">~{stats.cameraOnPotentialHours}h</div>
-            <div className="text-[10px] text-gray-400 leading-tight">Camera Smiles</div>
+          {/* Camera */}
+          <div className="bg-[#00D2A0] border-[2.5px] border-black rounded-2xl p-2.5 shadow-[3px_3px_0px_0px_#000] text-black text-center">
+            <Video className="w-5 h-5 mx-auto mb-1 stroke-[2.5]" />
+            <div className="text-lg font-black leading-none">~{stats.cameraOnPotentialHours}h</div>
+            <div className="text-[9px] font-black uppercase text-black/70 mt-0.5">Kamera On</div>
           </div>
 
           {/* Friday Shield */}
-          <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-center">
-            <ShieldCheck className="w-5 h-5 text-emerald-400 mx-auto mb-1" />
-            <div className="text-lg font-black text-white">{stats.fridayAfternoonMeetings}</div>
-            <div className="text-[10px] text-gray-400 leading-tight">Friday PM Calls</div>
+          <div className="bg-white border-[2.5px] border-black rounded-2xl p-2.5 shadow-[3px_3px_0px_0px_#000] text-black text-center">
+            <ShieldCheck className="w-5 h-5 mx-auto mb-1 stroke-[2.5] text-[#FF4757]" />
+            <div className="text-lg font-black leading-none">{stats.fridayAfternoonMeetings}</div>
+            <div className="text-[9px] font-black uppercase text-gray-600 mt-0.5">Jumat Sore</div>
           </div>
         </div>
       </div>
 
-      {/* Bottom text */}
-      <div className="w-full max-w-xs text-center text-xs text-gray-400 animate-slide-up">
+      {/* Bottom Sticker */}
+      <div className="w-full max-w-xs bg-white border-[2px] border-black rounded-xl py-2 px-3 shadow-[3px_3px_0px_0px_#000] text-xs font-black text-black text-center uppercase tracking-wide">
         {stats.fridayAfternoonMeetings <= 2
-          ? '🌟 Friday afternoon calendar defense level: Elite!'
-          : '⚠️ Note for next year: Protect Friday afternoons at all costs!'}
+          ? '🏖️ Pertahanan kalender Jumat sore: SANGAT KUAT!'
+          : '⚠️ Tahun depan tolong hindari meeting Jumat sore!'}
       </div>
     </div>
   );

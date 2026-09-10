@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { WrappedStats } from '@/types';
+import { SpotifyMonthDial } from '../SpotifyMonthDial';
 import { Heart, Users } from 'lucide-react';
 
 interface BestieSlideProps {
@@ -30,79 +31,68 @@ export const BestieSlide: React.FC<BestieSlideProps> = ({ stats }) => {
   };
 
   return (
-    <div className="flex flex-col items-center justify-between h-full text-center px-6 py-8 relative overflow-hidden select-none">
-      {/* Background glow */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-pink-600/20 blur-3xl pointer-events-none" />
-
+    <div className="flex flex-col items-center justify-between h-full text-center px-6 py-7 relative select-none bg-[#00D2A0] text-black">
       {/* Top Header */}
-      <div className="animate-pop-in">
-        <span className="text-xs uppercase tracking-widest text-pink-400 font-bold inline-flex items-center gap-1.5">
-          <Heart className="w-3.5 h-3.5 text-pink-400 fill-pink-400" />
-          The Inner Circle
-        </span>
-        <h2 className="text-2xl md:text-3xl font-extrabold text-white mt-1">
-          Your Work Bestie
+      <div>
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFE600] border-[2.5px] border-black shadow-[2px_2px_0px_0px_#000] text-[10px] font-black uppercase tracking-wider mb-2">
+          <Heart className="w-3 h-3 fill-black" />
+          <span>The Inner Circle • 2026</span>
+        </div>
+        <div className="text-xs font-black uppercase tracking-widest text-black/70">
+          #1 Work Bestie
+        </div>
+        <h2 className="text-3xl font-black uppercase tracking-tight text-black">
+          {top1.name}
         </h2>
       </div>
 
-      {/* Center Bestie Spotlight */}
-      <div className="my-auto flex flex-col items-center w-full max-w-sm animate-pop-in">
-        {/* Crown & Avatar */}
-        <div className="relative mb-3">
-          <div className="absolute -top-4 left-1/2 -translate-x-1/2 text-2xl animate-bounce">
-            👑
+      {/* Center Authentic Spotify Radar Wheel */}
+      <div className="my-auto flex flex-col items-center">
+        <SpotifyMonthDial
+          peakMonth={stats.busiestMonth.monthName}
+          avatarText={getInitials(top1.name)}
+          size={240}
+        />
+
+        {/* Peak Month Pill */}
+        <div className="mt-3 bg-white border-[2.5px] border-black px-4 py-1.5 rounded-2xl shadow-[3px_3px_0px_0px_#000] text-center">
+          <div className="text-[10px] font-black uppercase text-gray-500">
+            Peak Sync Month
           </div>
-          <div className={`w-24 h-24 rounded-3xl bg-gradient-to-tr ${top1.avatarColor} p-1 shadow-2xl shadow-pink-500/30 flex items-center justify-center`}>
-            <div className="w-full h-full rounded-[22px] bg-black/40 backdrop-blur-sm flex items-center justify-center border border-white/20">
-              <span className="text-2xl font-black text-white">{getInitials(top1.name)}</span>
-            </div>
+          <div className="text-sm font-black uppercase text-[#5B5FC7]">
+            {stats.busiestMonth.monthName}
           </div>
         </div>
 
-        <h3 className="text-2xl font-black text-white tracking-tight">
-          {top1.name}
-        </h3>
-        <p className="text-xs text-gray-400 mb-3">{top1.email}</p>
-
-        {/* Stats pill */}
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pink-500/20 border border-pink-500/30 text-pink-200 text-xs font-bold mb-4">
-          <span>{top1.meetingCount} meetings</span>
-          <span>•</span>
-          <span>{top1Hours} hours together</span>
+        <div className="text-xs font-bold text-black mt-2">
+          {top1.meetingCount} meetings • <span className="font-black underline">{top1Hours} hours</span> bersama di room call
         </div>
-
-        <p className="text-xs text-gray-300 max-w-xs italic">
-          &ldquo;You two spent so much time in calls you practically shared a virtual desk this year.&rdquo;
-        </p>
       </div>
 
-      {/* Runner-ups */}
-      <div className="w-full max-w-xs animate-slide-up">
-        <div className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-2 flex items-center justify-between">
-          <span>Also In Your Orbit</span>
-          <span className="flex items-center gap-1 text-[10px] text-[#A6ACF8]">
+      {/* Bottom Runner-ups */}
+      <div className="w-full max-w-xs">
+        <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-wider mb-1.5 text-black/80">
+          <span>Runner-up Besties</span>
+          <span className="flex items-center gap-1">
             <Users className="w-3 h-3" />
-            {stats.totalUniqueCollaborators} people total
+            {stats.totalUniqueCollaborators} Teman
           </span>
         </div>
-        <div className="space-y-1.5">
-          {runnerUps.map((collab, idx) => (
+        <div className="grid grid-cols-2 gap-2">
+          {runnerUps.slice(0, 2).map((collab, idx) => (
             <div
               key={collab.email}
-              className="flex items-center justify-between p-2 rounded-xl bg-white/5 border border-white/10 text-xs"
+              className="bg-white border-[2px] border-black rounded-xl p-2 shadow-[2px_2px_0px_0px_#000] text-left"
             >
-              <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold text-gray-400 w-3">#{idx + 2}</span>
-                <div className={`w-6 h-6 rounded-lg bg-gradient-to-tr ${collab.avatarColor} flex items-center justify-center text-[10px] font-black text-white`}>
-                  {getInitials(collab.name)}
-                </div>
-                <span className="font-semibold text-white truncate max-w-[130px] text-left">
-                  {collab.name}
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] font-black bg-[#FFE600] border-[1.5px] border-black px-1 rounded">
+                  #{idx + 2}
                 </span>
+                <span className="text-xs font-black truncate text-black">{collab.name.split(' ')[0]}</span>
               </div>
-              <span className="text-gray-400 font-medium">
+              <div className="text-[10px] font-bold text-gray-600 mt-0.5">
                 {collab.meetingCount} calls
-              </span>
+              </div>
             </div>
           ))}
         </div>
