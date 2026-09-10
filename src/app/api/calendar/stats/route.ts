@@ -6,7 +6,7 @@ import { getCalendarEventsForYear, getUserProfile } from '@/lib/graph';
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const source = searchParams.get('source');
-  const requestedYear = parseInt(searchParams.get('year') || '2025', 10);
+  const requestedYear = parseInt(searchParams.get('year') || '2026', 10);
   const token = request.cookies.get('teams_token')?.value;
 
   // If demo mode or no token available, return mock statistics

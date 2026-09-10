@@ -1,6 +1,6 @@
 import { TeamsCalendarEvent } from '@/types';
 
-export function generateMockCalendarEvents(year: number = 2025): TeamsCalendarEvent[] {
+export function generateMockCalendarEvents(year: number = 2026): TeamsCalendarEvent[] {
   const events: TeamsCalendarEvent[] = [];
   
   const subjects = [

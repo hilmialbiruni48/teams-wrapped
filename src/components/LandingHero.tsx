@@ -7,7 +7,6 @@ import { SecurityGuideModal } from './SecurityGuideModal';
 
 export const LandingHero: React.FC = () => {
   const [isGuideOpen, setIsGuideOpen] = useState(false);
-  const [selectedYear, setSelectedYear] = useState<number>(2025);
 
   return (
     <div className="relative min-h-screen bg-[#0A0912] text-white flex flex-col items-center justify-between px-4 py-8 md:py-16 overflow-hidden">
@@ -23,10 +22,10 @@ export const LandingHero: React.FC = () => {
           </div>
           <div>
             <span className="font-extrabold text-base tracking-tight text-white block leading-none">
-              Teams Wrapped
+              Teams Wrapped 2026
             </span>
             <span className="text-[10px] text-[#A6ACF8] font-medium tracking-wide">
-              Microsoft 365 Review
+              Microsoft 365 Year in Review
             </span>
           </div>
         </div>
@@ -45,7 +44,7 @@ export const LandingHero: React.FC = () => {
         {/* Top Tag */}
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#5B5FC7]/20 border border-[#7F85F5]/30 text-xs font-bold text-[#C5C8FA] mb-6 shadow-inner animate-pop-in">
           <Sparkles className="w-3.5 h-3.5 text-yellow-300" />
-          <span>Spotify Wrapped for Microsoft Teams</span>
+          <span>Teams Wrapped 2026 • Tahun Ini</span>
         </div>
 
         {/* Hero Title */}
@@ -58,46 +57,28 @@ export const LandingHero: React.FC = () => {
 
         {/* Subtitle */}
         <p className="text-base sm:text-lg text-gray-300 max-w-xl mb-10 leading-relaxed animate-slide-up">
-          Berapa ratus jam kamu habiskan di meeting? Siapa rekan kerja yang paling sering satu room? Temukan persona dan statistik meeting-mu tahun ini.
+          Berapa ratus jam kamu habiskan di meeting tahun 2026? Siapa rekan kerja yang paling sering satu room? Temukan persona dan statistik meeting-mu tahun ini.
         </p>
-
-        {/* Year Selector */}
-        <div className="flex items-center justify-center gap-2 mb-6 p-1 rounded-2xl bg-white/5 border border-white/10 animate-slide-up">
-          <span className="text-xs font-semibold text-gray-400 pl-3 pr-1">Pilih Tahun:</span>
-          {[2024, 2025, 2026].map((y) => (
-            <button
-              key={y}
-              onClick={() => setSelectedYear(y)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                selectedYear === y
-                  ? 'bg-gradient-to-r from-[#5B5FC7] to-[#7F85F5] text-white shadow-md shadow-[#5B5FC7]/40'
-                  : 'text-gray-400 hover:text-white hover:bg-white/5'
-              }`}
-            >
-              {y}
-            </button>
-          ))}
-        </div>
 
         {/* CTA Buttons */}
         <div className="flex flex-col sm:flex-row items-center gap-4 w-full max-w-md mb-12 animate-slide-up">
           {/* Real Connect Button */}
           <Link
-            href={`/api/auth/login?year=${selectedYear}`}
+            href="/api/auth/login?year=2026"
             className="w-full sm:flex-1 py-3.5 px-6 rounded-2xl bg-gradient-to-r from-[#5B5FC7] via-[#686CDA] to-[#7F85F5] hover:from-[#6B70E8] hover:to-[#9296F8] text-white font-bold text-sm shadow-xl shadow-[#5B5FC7]/40 flex items-center justify-center gap-2 active:scale-95 transition-all group"
           >
             <Calendar className="w-4 h-4 text-white/90" />
-            <span>Connect Teams ({selectedYear})</span>
+            <span>Connect Teams (2026)</span>
             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
           </Link>
 
           {/* Interactive Demo Button */}
           <Link
-            href={`/wrapped?source=demo&year=${selectedYear}`}
+            href="/wrapped?source=demo&year=2026"
             className="w-full sm:flex-1 py-3.5 px-6 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-bold text-sm border border-white/15 flex items-center justify-center gap-2 active:scale-95 transition-all"
           >
             <Play className="w-4 h-4 fill-white" />
-            <span>Try Demo ({selectedYear})</span>
+            <span>Try Demo 2026</span>
           </Link>
         </div>
 

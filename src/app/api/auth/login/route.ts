@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
   };
 
   const { searchParams } = new URL(request.url);
-  const year = searchParams.get('year') || '2025';
+  const year = searchParams.get('year') || '2026';
 
   response.cookies.set('oauth_state', state, cookieOptions);
   response.cookies.set('code_verifier', codeVerifier, cookieOptions);

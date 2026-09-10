@@ -10,7 +10,7 @@ import Link from 'next/link';
 function WrappedPageContent() {
   const searchParams = useSearchParams();
   const source = searchParams.get('source') || 'demo';
-  const year = searchParams.get('year') || '2025';
+  const year = searchParams.get('year') || '2026';
 
   const [stats, setStats] = useState<WrappedStats | null>(null);
   const [loading, setLoading] = useState(true);

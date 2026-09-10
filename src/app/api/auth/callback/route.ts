@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
   try {
     const tokenData = await exchangeCodeForToken(code, codeVerifier);
 
-    const year = request.cookies.get('oauth_year')?.value || '2025';
+    const year = request.cookies.get('oauth_year')?.value || '2026';
     const redirectUrl = new URL(`/wrapped?source=live&year=${year}`, request.url);
     const response = NextResponse.redirect(redirectUrl);
 
