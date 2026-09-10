@@ -14,7 +14,13 @@ function HomeContent() {
     const err = searchParams.get('error');
     if (err) {
       if (err === 'missing_azure_config') {
-        setErrorMsg('Azure Client ID belum dikonfigurasi di file .env.local. Anda dapat mencoba Interactive Demo terlebih dahulu atau mengikuti petunjuk di Security Guide!');
+        setErrorMsg('Azure Client ID belum dikonfigurasi di environment variables. Pastikan sudah menambahkan AZURE_CLIENT_ID di Vercel atau .env.local!');
+      } else if (err === 'invalid_state') {
+        setErrorMsg('Sesi login kedaluwarsa atau cookie terblokir. Silakan klik tombol Connect Microsoft Teams sekali lagi.');
+      } else if (err.includes('AADSTS50011') || err.includes('redirect_uri') || err.includes('reply URL')) {
+        setErrorMsg('Redirect URI di Azure Portal tidak cocok. Pastikan di Azure Portal (App Registration -> Authentication -> Web) terdaftar: https://teams-wrapped.vercel.app/api/auth/callback');
+      } else if (err.includes('AADSTS90094') || err.includes('admin') || err.includes('consent')) {
+        setErrorMsg('Kebijakan IT organisasi kantor Anda memblokir izin aplikasi otomatis (Butuh Admin Approval). Anda tetap bisa mencoba fitur lengkap menggunakan Interactive Demo!');
       } else {
         setErrorMsg(err);
       }

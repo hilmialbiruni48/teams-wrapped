@@ -16,7 +16,23 @@ export function getAuthConfig() {
   const clientId = process.env.AZURE_CLIENT_ID || '';
   const clientSecret = process.env.AZURE_CLIENT_SECRET || '';
   const tenantId = process.env.AZURE_TENANT_ID || 'common';
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+
+  // Sanitize base URL: prevent trailing slashes that cause Vercel 308 double-slash //api/auth/callback
+  let rawUrl = process.env.NEXT_PUBLIC_APP_URL || '';
+  if (!rawUrl && process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    rawUrl = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  } else if (!rawUrl && process.env.VERCEL_URL) {
+    rawUrl = `https://${process.env.VERCEL_URL}`;
+  } else if (!rawUrl) {
+    rawUrl = 'http://localhost:3000';
+  }
+
+  // Ensure protocol and remove any trailing slash
+  let appUrl = rawUrl.trim().replace(/\/+$/, '');
+  if (!appUrl.startsWith('http://') && !appUrl.startsWith('https://')) {
+    appUrl = `https://${appUrl}`;
+  }
+
   const redirectUri = `${appUrl}/api/auth/callback`;
 
   return {
@@ -28,8 +44,9 @@ export function getAuthConfig() {
   };
 }
 
-export function generateRandomString(length: number = 32): string {
-  return crypto.randomBytes(length).toString('hex');
+export function generateRandomString(bytes: number = 32): string {
+  // Returns base64url string (43 chars for 32 bytes) compliant with RFC 7636 PKCE
+  return crypto.randomBytes(bytes).toString('base64url');
 }
 
 export function generateCodeChallenge(verifier: string): string {
