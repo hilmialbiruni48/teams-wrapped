@@ -11,8 +11,9 @@ import { MarathonSlide } from './slides/MarathonSlide';
 import { DynamicSlide } from './slides/DynamicSlide';
 import { SummarySlide } from './slides/SummarySlide';
 import { sounds } from '@/lib/sound';
-import { Volume2, VolumeX, Pause, Play, X } from 'lucide-react';
+import { Volume2, VolumeX, Pause, Play, ChevronLeft, X, Music2 } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 
 interface WrappedStoryProps {
   stats: WrappedStats;
@@ -21,18 +22,113 @@ interface WrappedStoryProps {
 
 const SLIDE_DURATION_MS = 6500;
 const TOTAL_SLIDES = 8;
+const BG_TRACK_SRC = '/audio/jannabi-together.mp3';
+
+// Chrome color mode per slide (Teams Obsidian dark vs Editorial Paper light vs Teams Iris)
+const SLIDE_THEMES: Array<'light' | 'dark' | 'iris'> = [
+  'light', // 0: Cover (Three.js Op-Art Checkerboard + red 26)
+  'dark',  // 1: Total Minutes/Hours (Three.js Teams Obsidian + periwinkle count-up)
+  'dark',  // 2: Persona Spotlight (Teams Obsidian + concentric yellow/iris swirl)
+  'light', // 3: Top Collaborators (Paper + stacked black bars + iris/red dots)
+  'light', // 4: Weekly Rhythm (Paper + anime.js bar chart growth)
+  'dark',  // 5: Marathon Extremes (Teams Obsidian + lime stat)
+  'light', // 6: Dynamic & Fun Facts (Paper + Teams Iris vs HAKA Teal split)
+  'iris',  // 7: Grand Summary Card (Three.js Teams Iris kinetic canvas)
+];
 
 export const WrappedStory: React.FC<WrappedStoryProps> = ({ stats, isDemo = false }) => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [progress, setProgress] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const [isUserPaused, setIsUserPaused] = useState(false);
+  const [isHolding, setIsHolding] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
+  const [needsAudioUnlock, setNeedsAudioUnlock] = useState(false);
 
   const timerRef = useRef<NodeJS.Timeout | null>(null);
-  const startTimeRef = useRef<number>(Date.now());
+  const startTimeRef = useRef<number>(0);
   const elapsedBeforePauseRef = useRef<number>(0);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const isMutedRef = useRef(false);
+  const isUserPausedRef = useRef(false);
+
+  const isPaused = isUserPaused || isHolding;
+
+  // Keep refs synced for event callbacks
+  useEffect(() => {
+    isMutedRef.current = isMuted;
+  }, [isMuted]);
+
+  useEffect(() => {
+    isUserPausedRef.current = isUserPaused;
+  }, [isUserPaused]);
+
+  // Attempt to start background track cleanly (handles browser autoplay policies)
+  const ensureAudioPlaying = useCallback(async (forceUnmute = false) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (forceUnmute) {
+      audio.muted = false;
+      sounds.enabled = true;
+      setIsMuted(false);
+      isMutedRef.current = false;
+    } else {
+      audio.muted = isMutedRef.current;
+    }
+
+    if (isUserPausedRef.current) return;
+
+    try {
+      await audio.play();
+      setNeedsAudioUnlock(false);
+    } catch {
+      // Browser blocked autoplay with sound before user gesture
+      setNeedsAudioUnlock(true);
+    }
+  }, []);
+
+  // Initialize background music on mount and clean up on unmount
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    audio.volume = 0.55;
+    audio.muted = false;
+
+    audio
+      .play()
+      .then(() => {
+        setNeedsAudioUnlock(false);
+      })
+      .catch(() => {
+        // Autoplay blocked: wait for first user gesture or unmute tap
+        setNeedsAudioUnlock(true);
+      });
+
+    return () => {
+      audio.pause();
+      audio.currentTime = 0;
+    };
+  }, []);
+
+  // Sync audio pause/play with explicit Pause button / Spacebar
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
+    if (isUserPaused) {
+      audio.pause();
+    } else if (!needsAudioUnlock) {
+      audio.play().catch(() => {
+        setNeedsAudioUnlock(true);
+      });
+    }
+  }, [isUserPaused, needsAudioUnlock]);
 
   const nextSlide = useCallback(() => {
+    if (needsAudioUnlock && !isMutedRef.current) {
+      void ensureAudioPlaying(false);
+    }
     if (currentSlide < TOTAL_SLIDES - 1) {
       setCurrentSlide((prev) => prev + 1);
       setProgress(0);
@@ -40,9 +136,12 @@ export const WrappedStory: React.FC<WrappedStoryProps> = ({ stats, isDemo = fals
       startTimeRef.current = Date.now();
       sounds.playTransition();
     }
-  }, [currentSlide]);
+  }, [currentSlide, ensureAudioPlaying, needsAudioUnlock]);
 
   const prevSlide = useCallback(() => {
+    if (needsAudioUnlock && !isMutedRef.current) {
+      void ensureAudioPlaying(false);
+    }
     if (currentSlide > 0) {
       setCurrentSlide((prev) => prev - 1);
       setProgress(0);
@@ -50,14 +149,27 @@ export const WrappedStory: React.FC<WrappedStoryProps> = ({ stats, isDemo = fals
       startTimeRef.current = Date.now();
       sounds.playClick();
     }
-  }, [currentSlide]);
+  }, [currentSlide, ensureAudioPlaying, needsAudioUnlock]);
 
   const replay = () => {
     setCurrentSlide(0);
     setProgress(0);
+    setIsUserPaused(false);
     elapsedBeforePauseRef.current = 0;
     startTimeRef.current = Date.now();
     sounds.playTransition();
+
+    const audio = audioRef.current;
+    if (audio) {
+      audio.currentTime = 0;
+      if (!isMutedRef.current) {
+        audio.muted = false;
+      }
+      audio
+        .play()
+        .then(() => setNeedsAudioUnlock(false))
+        .catch(() => setNeedsAudioUnlock(true));
+    }
   };
 
   // Keyboard navigation
@@ -67,7 +179,18 @@ export const WrappedStory: React.FC<WrappedStoryProps> = ({ stats, isDemo = fals
       if (e.key === 'ArrowLeft') prevSlide();
       if (e.key === ' ') {
         e.preventDefault();
-        setIsPaused((p) => !p);
+        setIsUserPaused((p) => !p);
+      }
+      if (e.key === 'm' || e.key === 'M') {
+        const audio = audioRef.current;
+        if (!audio) return;
+        const nextMuted = !isMutedRef.current;
+        audio.muted = nextMuted;
+        sounds.enabled = !nextMuted;
+        setIsMuted(nextMuted);
+        if (!nextMuted && !isUserPausedRef.current) {
+          audio.play().then(() => setNeedsAudioUnlock(false)).catch(() => {});
+        }
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -75,8 +198,24 @@ export const WrappedStory: React.FC<WrappedStoryProps> = ({ stats, isDemo = fals
   }, [nextSlide, prevSlide]);
 
   const toggleMute = () => {
-    sounds.enabled = !sounds.enabled;
-    setIsMuted(!sounds.enabled);
+    const audio = audioRef.current;
+
+    // If audio was blocked by browser autoplay, tapping sound button unlocks & plays unmuted
+    if (needsAudioUnlock) {
+      void ensureAudioPlaying(true);
+      return;
+    }
+
+    const nextMuted = !isMuted;
+    sounds.enabled = !nextMuted;
+    setIsMuted(nextMuted);
+
+    if (audio) {
+      audio.muted = nextMuted;
+      if (!nextMuted && !isUserPaused && audio.paused) {
+        audio.play().catch(() => setNeedsAudioUnlock(true));
+      }
+    }
   };
 
   useEffect(() => {
@@ -86,7 +225,6 @@ export const WrappedStory: React.FC<WrappedStoryProps> = ({ stats, isDemo = fals
     }
 
     if (currentSlide === TOTAL_SLIDES - 1) {
-      setProgress(100);
       return;
     }
 
@@ -109,6 +247,10 @@ export const WrappedStory: React.FC<WrappedStoryProps> = ({ stats, isDemo = fals
   }, [currentSlide, isPaused, nextSlide]);
 
   const handleContainerClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (needsAudioUnlock && !isMutedRef.current) {
+      void ensureAudioPlaying(false);
+    }
+
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const width = rect.width;
@@ -122,39 +264,68 @@ export const WrappedStory: React.FC<WrappedStoryProps> = ({ stats, isDemo = fals
     }
   };
 
+  const theme = SLIDE_THEMES[currentSlide] ?? 'light';
+  const isLightChrome = theme === 'dark' || theme === 'iris';
+  const soundOff = isMuted || needsAudioUnlock;
+
+  const frameBgClass =
+    theme === 'dark'
+      ? 'bg-[#161724]'
+      : theme === 'iris'
+      ? 'bg-[#333782]'
+      : 'bg-[#F5F5F2]';
+
   return (
-    <main className="min-h-screen w-full bg-[#ECEEFE] flex items-center justify-center p-2 md:p-6 select-none overflow-hidden">
-      {/* Neo-Brutalist Story Frame */}
+    <main
+      className="min-h-screen w-full bg-[#0F101A] flex items-center justify-center sm:p-4 md:p-6 select-none overflow-hidden relative"
+      style={{
+        backgroundImage:
+          'radial-gradient(rgba(91, 95, 199, 0.16) 1px, transparent 1px)',
+        backgroundSize: '28px 28px',
+      }}
+    >
+      {/* Background Story Soundtrack */}
+      <audio ref={audioRef} src={BG_TRACK_SRC} loop preload="auto" playsInline />
+
+      {/* Vertical Spotify Wrapped Story Phone Frame */}
       <div
-        className="w-full h-full md:h-[760px] md:max-w-[400px] md:rounded-[36px] relative border-[4px] border-black shadow-[10px_10px_0px_0px_#000000] flex flex-col overflow-hidden bg-white"
+        className={`w-full h-screen sm:h-[780px] sm:max-w-[404px] sm:rounded-[30px] relative shadow-[0_32px_90px_rgba(0,0,0,0.65)] ring-1 ring-white/12 flex flex-col overflow-hidden transition-colors duration-300 ${frameBgClass}`}
         onClick={handleContainerClick}
-        onMouseDown={() => setIsPaused(true)}
-        onMouseUp={() => setIsPaused(false)}
-        onTouchStart={() => setIsPaused(true)}
-        onTouchEnd={() => setIsPaused(false)}
+        onMouseDown={() => setIsHolding(true)}
+        onMouseUp={() => setIsHolding(false)}
+        onMouseLeave={() => setIsHolding(false)}
+        onTouchStart={() => setIsHolding(true)}
+        onTouchEnd={() => setIsHolding(false)}
       >
-        {/* Top Control Bar */}
-        <header className="px-4 pt-4 pb-2 z-20 shrink-0 bg-transparent">
-          {/* Progress Segments */}
-          <div className="flex items-center gap-1 mb-2.5">
+        {/* Top Control Bar (Minimal Spotify Wrapped Chrome) */}
+        <header className="px-4 pt-3.5 pb-2 z-30 shrink-0 bg-transparent">
+          {/* Thin Story Progress Segments */}
+          <div className="flex items-center gap-1 mb-3">
             {Array.from({ length: TOTAL_SLIDES }).map((_, idx) => {
               let fillPercent = 0;
               if (idx < currentSlide) fillPercent = 100;
-              else if (idx === currentSlide) fillPercent = progress;
+              else if (idx === currentSlide) fillPercent = currentSlide === TOTAL_SLIDES - 1 ? 100 : progress;
 
               return (
                 <div
                   key={idx}
-                  className="h-1.5 flex-1 bg-black/20 rounded-full overflow-hidden border border-black/30 cursor-pointer"
+                  className={`h-[3px] flex-1 rounded-full overflow-hidden cursor-pointer transition-colors ${
+                    isLightChrome ? 'bg-white/25' : 'bg-[#14151F]/20'
+                  }`}
                   onClick={(e) => {
                     e.stopPropagation();
+                    if (needsAudioUnlock && !isMutedRef.current) {
+                      void ensureAudioPlaying(false);
+                    }
                     setCurrentSlide(idx);
                     setProgress(0);
                     elapsedBeforePauseRef.current = 0;
                   }}
                 >
                   <div
-                    className="h-full bg-black transition-all duration-75 ease-linear rounded-full"
+                    className={`h-full rounded-full transition-all duration-75 ease-linear ${
+                      isLightChrome ? 'bg-white' : 'bg-[#14151F]'
+                    }`}
                     style={{ width: `${fillPercent}%` }}
                   />
                 </div>
@@ -162,32 +333,77 @@ export const WrappedStory: React.FC<WrappedStoryProps> = ({ stats, isDemo = fals
             })}
           </div>
 
-          {/* Top Actions: Logo Badge, Sound, Pause, Exit */}
-          <div className="flex items-center justify-between text-black">
+          {/* Minimal Top Nav Row */}
+          <div className={`flex items-center justify-between ${isLightChrome ? 'text-white' : 'text-[#14151F]'}`}>
+            {/* Left: Back / Prev */}
             <div className="flex items-center gap-1.5">
-              <div className="w-5 h-5 rounded-md bg-[#5B5FC7] border-[1.5px] border-black flex items-center justify-center text-[10px] font-black text-white shadow-[1px_1px_0px_0px_#000]">
-                T
-              </div>
-              <span className="text-[11px] font-black uppercase tracking-tight text-black">
-                Teams Wrapped • 2026
-              </span>
+              {currentSlide > 0 ? (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    prevSlide();
+                  }}
+                  className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors ${
+                    isLightChrome ? 'hover:bg-white/15' : 'hover:bg-black/10'
+                  }`}
+                  title="Previous slide"
+                >
+                  <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
+                </button>
+              ) : (
+                <Link
+                  href="/"
+                  onClick={(e) => e.stopPropagation()}
+                  className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors ${
+                    isLightChrome ? 'hover:bg-white/15' : 'hover:bg-black/10'
+                  }`}
+                  title="Back to home"
+                >
+                  <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
+                </Link>
+              )}
               {isDemo && (
-                <span className="text-[9px] px-1.5 py-0.2 bg-[#FFE600] border-[1.5px] border-black text-black font-black rounded shadow-[1px_1px_0px_0px_#000]">
+                <span
+                  className={`text-[9px] px-2 py-0.5 rounded-full font-extrabold uppercase tracking-wider ${
+                    isLightChrome
+                      ? 'bg-white/15 text-white'
+                      : 'bg-[#5B5FC7] text-white'
+                  }`}
+                >
                   DEMO
                 </span>
               )}
             </div>
 
+            {/* Center: HAKA Wrapped Lockup */}
             <div className="flex items-center gap-1.5">
+              <div className="px-2.5 py-1 rounded-full bg-white/95 shadow-xs flex items-center gap-1.5">
+                <Image
+                  src="/haka-logo.png"
+                  alt="HAKA"
+                  width={1024}
+                  height={282}
+                  className="h-3 w-auto object-contain"
+                />
+                <span className="text-[9px] font-extrabold tracking-tight text-[#5B5FC7]">
+                  WRAPPED
+                </span>
+              </div>
+            </div>
+
+            {/* Right: Pause, Sound (Unmute/Mute), Exit */}
+            <div className="flex items-center gap-1">
               <button
                 onClick={(e) => {
                   e.stopPropagation();
-                  setIsPaused(!isPaused);
+                  setIsUserPaused((p) => !p);
                 }}
-                className="w-7 h-7 rounded-lg bg-white border-[2px] border-black shadow-[2px_2px_0px_0px_#000] flex items-center justify-center text-black active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all"
-                title={isPaused ? 'Resume' : 'Pause'}
+                className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors ${
+                  isLightChrome ? 'hover:bg-white/15' : 'hover:bg-black/10'
+                }`}
+                title={isUserPaused ? 'Resume' : 'Pause'}
               >
-                {isPaused ? <Play className="w-3 h-3 fill-black" /> : <Pause className="w-3 h-3 fill-black" />}
+                {isUserPaused ? <Play className="w-3.5 h-3.5 fill-current" /> : <Pause className="w-3.5 h-3.5 fill-current" />}
               </button>
 
               <button
@@ -195,21 +411,58 @@ export const WrappedStory: React.FC<WrappedStoryProps> = ({ stats, isDemo = fals
                   e.stopPropagation();
                   toggleMute();
                 }}
-                className="w-7 h-7 rounded-lg bg-white border-[2px] border-black shadow-[2px_2px_0px_0px_#000] flex items-center justify-center text-black active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all"
-                title={isMuted ? 'Unmute' : 'Mute'}
+                className={`h-7 rounded-full flex items-center justify-center gap-1 transition-all ${
+                  soundOff
+                    ? 'px-2 bg-[#5B5FC7] text-white shadow-sm'
+                    : isLightChrome
+                    ? 'w-7 hover:bg-white/15'
+                    : 'w-7 hover:bg-black/10'
+                }`}
+                title={soundOff ? 'Unmute music (Jannabi - Together)' : 'Mute music'}
+                aria-label={soundOff ? 'Unmute music' : 'Mute music'}
               >
-                {isMuted ? <VolumeX className="w-3 h-3" /> : <Volume2 className="w-3 h-3" />}
+                {soundOff ? (
+                  <>
+                    <VolumeX className="w-3.5 h-3.5" />
+                    <span className="text-[9px] font-extrabold uppercase tracking-wide">Unmute</span>
+                  </>
+                ) : (
+                  <Volume2 className="w-3.5 h-3.5" />
+                )}
               </button>
 
               <Link
                 href="/"
                 onClick={(e) => e.stopPropagation()}
-                className="w-7 h-7 rounded-lg bg-white border-[2px] border-black shadow-[2px_2px_0px_0px_#000] flex items-center justify-center text-black active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition-all"
+                className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors ${
+                  isLightChrome ? 'hover:bg-white/15' : 'hover:bg-black/10'
+                }`}
                 title="Exit Wrapped"
               >
                 <X className="w-3.5 h-3.5 stroke-[2.5]" />
               </Link>
             </div>
+          </div>
+
+          {/* Subtle Now-Playing Pill when sound is active or awaiting unmute */}
+          <div className="mt-2 flex justify-center">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                toggleMute();
+              }}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold transition-colors ${
+                isLightChrome
+                  ? 'bg-white/12 text-white/85 hover:bg-white/20'
+                  : 'bg-[#14151F]/8 text-[#14151F]/80 hover:bg-[#14151F]/15'
+              }`}
+            >
+              <Music2 className={`w-3 h-3 ${!soundOff && !isUserPaused ? 'animate-pulse text-[#5BD400]' : ''}`} />
+              <span>Jannabi — Together!</span>
+              <span className="opacity-60">•</span>
+              <span>{soundOff ? 'Tap to unmute' : isUserPaused ? 'Paused' : 'Playing'}</span>
+            </button>
           </div>
         </header>
 

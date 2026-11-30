@@ -1,8 +1,11 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import Image from 'next/image';
+import { animate, createScope, stagger } from 'animejs';
 import { WrappedStats } from '@/types';
-import { Sparkles, ArrowRight, Video } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { TeamsWrappedCanvas } from '../TeamsWrappedCanvas';
 
 interface CoverSlideProps {
   stats: WrappedStats;
@@ -10,74 +13,109 @@ interface CoverSlideProps {
 }
 
 export const CoverSlide: React.FC<CoverSlideProps> = ({ stats, onNext }) => {
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const shortYear = String(stats.year || 2026).slice(-2);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    const scope = createScope({ root }).add(() => {
+      animate('.cover-year', {
+        scale: [1.32, 1],
+        opacity: [0, 1],
+        duration: 850,
+        ease: 'outExpo',
+      });
+
+      animate('.cover-emblem', {
+        scale: [0.4, 1],
+        rotate: [-22, 0],
+        opacity: [0, 1],
+        duration: 800,
+        delay: 140,
+        ease: 'outBack(1.5)',
+      });
+
+      animate('.cover-reveal', {
+        translateY: [22, 0],
+        opacity: [0, 1],
+        duration: 680,
+        delay: stagger(95, { start: 220 }),
+        ease: 'outExpo',
+      });
+    });
+
+    return () => {
+      scope.revert();
+    };
+  }, []);
+
   return (
-    <div className="flex flex-col items-center justify-between h-full text-center px-6 py-8 relative select-none bg-[#8B95F6] text-black">
-      {/* Top Retro Sticker */}
-      <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFE600] border-[2.5px] border-black shadow-[3px_3px_0px_0px_#000] text-[11px] font-black uppercase tracking-wider">
-        <Sparkles className="w-3.5 h-3.5" />
-        <span>Microsoft Teams • 2026 Wrapped</span>
+    <div
+      ref={rootRef}
+      className="flex flex-col items-center justify-between h-full text-center px-6 pt-3 pb-7 relative select-none bg-[#F5F5F2] text-[#14151F] overflow-hidden"
+    >
+      {/* Live Three.js WebGL Radial Op-Art Checkerboard (Teams Obsidian & Paper) */}
+      <TeamsWrappedCanvas mode="cover" />
+
+      {/* Top Brand Lockup */}
+      <div className="cover-reveal relative z-10 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F5F5F2]/95 shadow-md ring-1 ring-[#5B5FC7]/25">
+        <Image src="/haka-logo.png" alt="HAKA Logo" width={1024} height={282} className="h-4 w-auto object-contain" />
+        <span className="text-[11px] font-extrabold tracking-tight text-[#14151F]">
+          Teams Wrapped HAKA
+        </span>
       </div>
 
-      {/* Center Hero */}
-      <div className="my-auto flex flex-col items-center max-w-sm w-full">
-        {/* Teams 3D Logo Styled with Neo-Brutalist Frame */}
-        <div className="relative mb-6">
-          {/* Background offset decorative box */}
-          <div className="absolute -inset-2 bg-[#FFE600] rounded-3xl border-[3.5px] border-black transform -rotate-3" />
-          
-          <div className="relative w-28 h-28 rounded-3xl bg-[#5B5FC7] border-[3.5px] border-black shadow-[6px_6px_0px_0px_#000000] flex items-center justify-center">
-            {/* Teams T badge */}
-            <div className="w-14 h-14 rounded-2xl bg-[#464EB8] border-[2.5px] border-white flex items-center justify-center shadow-lg">
-              <span className="text-3xl font-black text-white tracking-tighter">T</span>
-            </div>
-            {/* Mini floating avatar */}
-            <div className="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-[#00D2A0] border-[2.5px] border-black flex items-center justify-center text-xs font-black shadow-[2px_2px_0px_0px_#000]">
-              26
-            </div>
+      {/* Center Giant Warped Numerals + Central Teams/HAKA Emblem */}
+      <div className="relative z-10 my-auto flex flex-col items-center justify-center w-full">
+        <div className="relative flex items-center justify-center w-full">
+          <div
+            className="cover-year font-display text-[176px] leading-[0.82] tracking-[-0.08em] text-[#E82538] select-none drop-shadow-[0_6px_0_rgba(245,245,242,0.92)]"
+            style={{ transform: 'scaleY(1.16)' }}
+          >
+            {shortYear}
           </div>
-        </div>
 
-        {/* Big Bold Brutalist Headline */}
-        <div className="mb-4">
-          <h1 className="text-5xl font-black tracking-tighter uppercase leading-[0.95] text-black">
-            Teams
-          </h1>
-          <div className="inline-block mt-1 bg-[#FFE600] border-[3px] border-black px-4 py-1 rounded-xl shadow-[4px_4px_0px_0px_#000000] transform -rotate-1">
-            <span className="text-4xl font-black tracking-tight text-black uppercase">
-              Wrapped.
+          {/* Center Circular Brand Emblem */}
+          <div className="cover-emblem absolute w-20 h-20 rounded-full bg-[#5B5FC7] shadow-2xl flex flex-col items-center justify-center ring-4 ring-[#F5F5F2]">
+            <Image
+              src="/haka-logo.png"
+              alt="HAKA"
+              width={1024}
+              height={282}
+              className="w-12 h-auto object-contain brightness-0 invert"
+            />
+            <span className="text-[7px] font-extrabold tracking-[0.2em] text-[#F5F5F2] mt-1">
+              TEAMS
             </span>
           </div>
         </div>
 
-        {/* User Badge Box */}
-        <div className="w-full max-w-xs bg-white border-[3px] border-black rounded-2xl p-3 shadow-[4px_4px_0px_0px_#000000] mb-2 text-left">
-          <div className="text-[10px] font-black uppercase tracking-wider text-gray-500">
-            Participant Report
+        {/* Clean High-Contrast Participant Strip */}
+        <div className="cover-reveal mt-7 bg-[#161724] text-[#F5F5F2] px-5 py-2.5 rounded-2xl shadow-xl max-w-[272px] w-full ring-1 ring-white/10">
+          <div className="text-[10px] font-bold uppercase tracking-widest text-[#8E93F8]">
+            Your {stats.year} In Microsoft Teams
           </div>
-          <div className="text-base font-black text-black truncate">
+          <div className="text-base font-extrabold truncate mt-0.5">
             {stats.userName}
           </div>
-          <div className="text-[11px] font-bold text-[#5B5FC7] truncate">
-            {stats.userEmail}
-          </div>
         </div>
-
-        <p className="text-xs font-bold text-black/80 mt-2 max-w-xs leading-tight">
-          Berapa jam kamu di-mute? Siapa Work Bestie kamu tahun ini? Saatnya unwrap kalendermu.
-        </p>
       </div>
 
-      {/* Bottom Action Button */}
-      <div className="w-full max-w-xs">
+      {/* Bottom Sleek Pill CTA */}
+      <div className="cover-reveal relative z-10 w-full max-w-[260px]">
         <button
           onClick={onNext}
-          className="w-full py-3.5 px-6 rounded-2xl bg-[#5B5FC7] hover:bg-[#4E52B5] text-white border-[3px] border-black shadow-[4px_4px_0px_0px_#000000] font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 active:translate-x-1 active:translate-y-1 active:shadow-none transition-all"
+          className="w-full py-3.5 px-6 rounded-full bg-[#5B5FC7] hover:bg-[#464EB8] text-white font-bold text-sm tracking-tight shadow-xl flex items-center justify-center gap-2 transition-colors"
         >
-          <Video className="w-4 h-4 text-white" />
           <span>Start Unwrapping</span>
-          <ArrowRight className="w-4 h-4 stroke-[3]" />
+          <ArrowRight className="w-4 h-4" />
         </button>
-        <span className="text-[10px] font-black uppercase text-black/60 tracking-wider block mt-2">
+        <span className="inline-block mt-2.5 px-3 py-0.5 rounded-full bg-[#F5F5F2]/92 text-[10px] font-bold text-[#14151F]/75">
           Tap anywhere or press Spacebar
         </span>
       </div>

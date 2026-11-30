@@ -1,87 +1,128 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { animate, createScope, stagger } from 'animejs';
 import { WrappedStats } from '@/types';
-import { Clock, Film, Plane } from 'lucide-react';
+import { TeamsWrappedCanvas } from '../TeamsWrappedCanvas';
 
 interface TotalHoursSlideProps {
   stats: WrappedStats;
 }
 
 export const TotalHoursSlide: React.FC<TotalHoursSlideProps> = ({ stats }) => {
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const [displayMinutes, setDisplayMinutes] = useState(stats.totalMinutes);
+
   const moviesEquivalent = Math.round(stats.totalHours / 2);
   const flightsEquivalent = Math.max(1, Math.round(stats.totalHours / 8));
 
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    const counter = { val: 0 };
+    const scope = createScope({ root }).add(() => {
+      animate(counter, {
+        val: stats.totalMinutes,
+        duration: 1450,
+        ease: 'outExpo',
+        onUpdate: () => {
+          setDisplayMinutes(Math.round(counter.val));
+        },
+      });
+
+      animate('.min-hero', {
+        scale: [0.82, 1],
+        opacity: [0, 1],
+        duration: 750,
+        ease: 'outExpo',
+      });
+
+      animate('.min-reveal', {
+        translateY: [22, 0],
+        opacity: [0, 1],
+        duration: 700,
+        delay: stagger(110, { start: 220 }),
+        ease: 'outExpo',
+      });
+    });
+
+    return () => {
+      scope.revert();
+    };
+  }, [stats.totalMinutes]);
+
   return (
-    <div className="flex flex-col items-center justify-between h-full text-center px-6 py-8 relative select-none bg-[#464EB8] text-white">
-      {/* Top Tag */}
-      <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFE600] border-[2.5px] border-black shadow-[3px_3px_0px_0px_#000] text-[11px] font-black uppercase text-black tracking-wider">
-        <Clock className="w-3.5 h-3.5" />
-        <span>The Time Meter • 2026</span>
+    <div
+      ref={rootRef}
+      className="flex flex-col items-center justify-between h-full text-center px-6 pt-4 pb-8 relative select-none bg-[#161724] text-white overflow-hidden"
+    >
+      {/* Live Three.js WebGL Flowing Teams Periwinkle Contour Waves */}
+      <TeamsWrappedCanvas mode="minutes" />
+
+      {/* Bottom-Right Op-Art Striped Wave Corner Patch (Spotify Wrapped Card #2 Signature) */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 180 150"
+        className="pointer-events-none absolute -bottom-2 -right-2 w-44 h-36 z-[1]"
+      >
+        <rect x="0" y="0" width="180" height="150" fill="#ECEEFB" />
+        {Array.from({ length: 13 }).map((_, idx) => (
+          <path
+            key={idx}
+            d={`M ${-20 + idx * 18} 160 Q ${20 + idx * 18} 70, ${60 + idx * 18} -10`}
+            fill="none"
+            stroke="#161724"
+            strokeWidth="7.5"
+          />
+        ))}
+      </svg>
+
+      {/* Top Subtle Eyebrow */}
+      <div className="min-reveal relative z-10 text-[11px] font-bold uppercase tracking-[0.18em] text-[#8E93F8]">
+        Your 2026 Time In Teams
       </div>
 
-      {/* Main Stat Card (Neo-Brutalist Giant Box) */}
-      <div className="my-auto flex flex-col items-center w-full max-w-xs">
-        {/* Floating Sticker */}
-        <div className="self-end -mb-3 z-10 bg-[#00D2A0] border-[2.5px] border-black px-3 py-1 rounded-xl shadow-[3px_3px_0px_0px_#000] text-black text-[11px] font-black uppercase transform rotate-2">
-          {stats.totalMeetings} Calls Attended
+      {/* Center Giant Teams Periwinkle Count-Up Stat */}
+      <div className="relative z-10 my-auto flex flex-col items-center w-full">
+        <div className="min-hero font-display text-[64px] sm:text-[72px] leading-none tracking-[-0.04em] text-[#8E93F8] tabular-nums">
+          {displayMinutes.toLocaleString()}
         </div>
 
-        {/* Big White Neo Box */}
-        <div className="w-full bg-white border-[3.5px] border-black rounded-3xl p-6 shadow-[6px_6px_0px_0px_#000000] text-black">
-          <div className="text-[11px] font-black uppercase tracking-wider text-gray-500 mb-1">
-            Total Time In Calls
-          </div>
+        <p className="min-reveal mt-5 text-[15px] font-medium text-white/85 max-w-[285px] leading-relaxed">
+          You spent{' '}
+          <span className="font-extrabold text-white">
+            {stats.totalMinutes.toLocaleString()} minutes
+          </span>{' '}
+          ({stats.totalHours} hours) in Microsoft Teams.
+          <br />
+          That&apos;s{' '}
+          <span className="font-extrabold text-white">
+            {stats.totalDaysInMeetings} days
+          </span>{' '}
+          nonstop. Nice.
+        </p>
 
-          <div className="text-6xl font-black tracking-tight leading-none text-black my-2">
-            {stats.totalHours}
-          </div>
-
-          <div className="inline-block bg-[#FFE600] border-[2px] border-black px-3 py-0.5 rounded-lg text-xs font-black uppercase tracking-widest text-black mb-3">
-            HOURS RECORDED
-          </div>
-
-          <div className="text-xs font-bold text-gray-700 leading-tight">
-            Sama dengan <span className="font-black text-black underline">{stats.totalDaysInMeetings} hari nonstop</span> berada di dalam video call.
-          </div>
+        {/* Sleek White Pill Highlight */}
+        <div className="min-reveal mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-[#14151F] text-xs font-extrabold shadow-lg">
+          <span>{stats.totalMeetings} meetings</span>
+          <span className="text-[#5B5FC7]">•</span>
+          <span>{stats.percentOfWorkYear}% of work year</span>
         </div>
 
-        {/* Work Year Percentage Progress Block */}
-        <div className="w-full mt-4 bg-white border-[3px] border-black rounded-2xl p-3 shadow-[4px_4px_0px_0px_#000000] text-left text-black">
-          <div className="flex justify-between items-center text-xs font-black uppercase mb-1.5">
-            <span>Work Year Consumed</span>
-            <span className="bg-[#FF4757] text-white px-2 py-0.5 rounded-md border-[2px] border-black text-[10px]">
-              {stats.percentOfWorkYear}%
-            </span>
-          </div>
-
-          <div className="w-full h-4 bg-gray-200 border-[2.5px] border-black rounded-full overflow-hidden p-0.5">
-            <div
-              className="h-full bg-[#FFE600] rounded-full border-r-[2px] border-black"
-              style={{ width: `${Math.min(100, Math.max(10, stats.percentOfWorkYear))}%` }}
-            />
-          </div>
+        {/* Minimal Comparison Line */}
+        <div className="min-reveal mt-6 flex items-center justify-center gap-5 text-[11px] font-semibold text-white/65">
+          <span>~{moviesEquivalent} movies</span>
+          <span className="text-white/25">/</span>
+          <span>~{flightsEquivalent} long-haul flights</span>
         </div>
       </div>
 
-      {/* Bottom Fun Comparisons */}
-      <div className="grid grid-cols-2 gap-3 w-full max-w-xs">
-        <div className="bg-[#FFE600] border-[2.5px] border-black rounded-2xl p-2.5 shadow-[3px_3px_0px_0px_#000] text-black text-left flex items-center gap-2">
-          <Film className="w-5 h-5 shrink-0 stroke-[2.5]" />
-          <div>
-            <div className="text-xs font-black leading-tight">~{moviesEquivalent} Film</div>
-            <div className="text-[10px] font-bold text-black/70">Setara nonton</div>
-          </div>
-        </div>
-
-        <div className="bg-[#00D2A0] border-[2.5px] border-black rounded-2xl p-2.5 shadow-[3px_3px_0px_0px_#000] text-black text-left flex items-center gap-2">
-          <Plane className="w-5 h-5 shrink-0 stroke-[2.5]" />
-          <div>
-            <div className="text-xs font-black leading-tight">~{flightsEquivalent} Flight</div>
-            <div className="text-[10px] font-bold text-black/70">Perjalanan jauh</div>
-          </div>
-        </div>
-      </div>
+      {/* Bottom Spacer */}
+      <div className="relative z-10 h-4" />
     </div>
   );
 };

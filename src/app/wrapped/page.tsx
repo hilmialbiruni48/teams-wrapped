@@ -4,8 +4,9 @@ import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { WrappedStats } from '@/types';
 import { WrappedStory } from '@/components/WrappedStory';
-import { Sparkles, AlertCircle, RefreshCw, Home } from 'lucide-react';
+import { AlertCircle, RefreshCw, Home } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 
 function WrappedPageContent() {
   const searchParams = useSearchParams();
@@ -19,17 +20,17 @@ function WrappedPageContent() {
 
   const loadingMessages = [
     'Connecting to Microsoft Graph...',
-    'Scanning calendar events across the year...',
-    'Calculating total minutes spent on mute...',
+    'Scanning calendar events across 2026...',
+    'Counting every minute spent on mute...',
     'Finding your #1 Work Bestie...',
-    'Determining your official Meeting Persona...',
-    'Preparing your Spotify-style story deck...',
+    'Classifying your official Meeting Persona...',
+    'Building your Teams Wrapped HAKA deck...',
   ];
 
   useEffect(() => {
     const interval = setInterval(() => {
       setLoadingMessageIdx((prev) => (prev + 1) % loadingMessages.length);
-    }, 1200);
+    }, 1100);
     return () => clearInterval(interval);
   }, [loadingMessages.length]);
 
@@ -60,28 +61,33 @@ function WrappedPageContent() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#07060B] flex flex-col items-center justify-center p-6 text-center text-white relative overflow-hidden select-none">
-        {/* Glow */}
-        <div className="w-80 h-80 rounded-full bg-[#5B5FC7]/20 blur-3xl absolute animate-pulse-glow" />
+      <div className="min-h-screen bg-[#161724] flex flex-col items-center justify-center p-6 text-center text-white relative overflow-hidden select-none">
+        {/* Crisp op-art rotating ring in Teams Iris & Paper */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 240 240"
+          className="w-72 h-72 absolute opacity-25 animate-spin-slow"
+        >
+          <circle cx="120" cy="120" r="102" fill="none" stroke="#5B5FC7" strokeWidth="8" strokeDasharray="18 14" />
+          <circle cx="120" cy="120" r="78" fill="none" stroke="#8E93F8" strokeWidth="5" strokeDasharray="12 12" />
+        </svg>
 
-        <div className="z-10 flex flex-col items-center max-w-sm animate-pop-in">
-          {/* Animated Spinner with Teams colors */}
-          <div className="relative mb-6">
-            <div className="w-20 h-20 rounded-3xl bg-gradient-to-tr from-[#464775] via-[#5B5FC7] to-[#7F85F5] flex items-center justify-center animate-spin duration-3000 shadow-2xl shadow-[#5B5FC7]/40">
-              <Sparkles className="w-8 h-8 text-white animate-pulse" />
-            </div>
+        <div className="z-10 flex flex-col items-center max-w-sm">
+          <div className="bg-white px-4 py-2 rounded-full mb-6 shadow-xl flex items-center gap-2">
+            <Image src="/haka-logo.png" alt="HAKA" width={1024} height={282} className="h-5 w-auto object-contain" />
+            <span className="text-xs font-extrabold text-[#14151F]">Teams Wrapped HAKA</span>
           </div>
 
-          <h2 className="text-xl md:text-2xl font-black text-white mb-2">
-            Unwrapping Your {year}
+          <h2 className="font-display text-3xl text-white tracking-tight mb-2">
+            Unwrapping {year}
           </h2>
 
-          <p className="text-sm text-cyan-300 font-medium h-6 transition-all duration-300">
+          <p className="text-sm text-[#8E93F8] font-semibold h-6 transition-all duration-300">
             {loadingMessages[loadingMessageIdx]}
           </p>
 
-          <div className="w-48 h-1.5 rounded-full bg-white/10 overflow-hidden mt-6">
-            <div className="h-full bg-gradient-to-r from-cyan-400 via-[#7F85F5] to-fuchsia-500 w-full animate-pulse" />
+          <div className="w-44 h-1.5 rounded-full bg-white/15 overflow-hidden mt-6">
+            <div className="h-full bg-[#5B5FC7] w-full animate-pulse rounded-full" />
           </div>
         </div>
       </div>
@@ -90,21 +96,21 @@ function WrappedPageContent() {
 
   if (error || !stats) {
     return (
-      <div className="min-h-screen bg-[#07060B] flex flex-col items-center justify-center p-6 text-center text-white relative select-none">
-        <div className="p-6 max-w-md w-full rounded-3xl bg-rose-950/40 border border-rose-500/30 backdrop-blur-xl shadow-2xl">
-          <div className="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center mx-auto mb-4">
+      <div className="min-h-screen bg-[#161724] flex flex-col items-center justify-center p-6 text-center text-white relative select-none">
+        <div className="p-6 max-w-md w-full rounded-3xl bg-[#202236] border border-white/10 shadow-2xl">
+          <div className="w-12 h-12 rounded-full bg-[#E82538]/20 text-[#E82538] flex items-center justify-center mx-auto mb-4">
             <AlertCircle className="w-6 h-6" />
           </div>
 
           <h2 className="text-lg font-bold text-white mb-2">Gagal Memuat Data Teams</h2>
-          <p className="text-xs text-rose-200/80 mb-6 leading-relaxed">
+          <p className="text-xs text-white/70 mb-6 leading-relaxed">
             {error || 'Tidak dapat mengambil kalender. Sesi mungkin telah kedaluwarsa atau token tidak valid.'}
           </p>
 
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             <Link
               href="/wrapped?source=demo"
-              className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#5B5FC7] to-[#7F85F5] text-white font-bold text-xs flex items-center justify-center gap-2 hover:opacity-95"
+              className="w-full py-3 px-4 rounded-full bg-[#5B5FC7] hover:bg-[#464EB8] text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Gunakan Data Demo Interaktif</span>
@@ -112,7 +118,7 @@ function WrappedPageContent() {
 
             <Link
               href="/"
-              className="w-full py-2 px-4 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 font-semibold text-xs flex items-center justify-center gap-1.5 border border-white/5"
+              className="w-full py-2.5 px-4 rounded-full bg-white/10 hover:bg-white/15 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors"
             >
               <Home className="w-3.5 h-3.5" />
               <span>Kembali ke Beranda</span>
@@ -130,8 +136,8 @@ export default function WrappedPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#07060B] flex items-center justify-center text-white">
-          Loading Teams Wrapped...
+        <div className="min-h-screen bg-[#161724] flex items-center justify-center text-white text-sm font-bold">
+          Loading Teams Wrapped HAKA...
         </div>
       }
     >

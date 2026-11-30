@@ -1,73 +1,134 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import { animate, createScope, stagger } from 'animejs';
 import { WrappedStats } from '@/types';
-import { Hourglass, Zap, Timer } from 'lucide-react';
 
 interface MarathonSlideProps {
   stats: WrappedStats;
 }
 
 export const MarathonSlide: React.FC<MarathonSlideProps> = ({ stats }) => {
+  const rootRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    const scope = createScope({ root }).add(() => {
+      animate('.marathon-ring', {
+        rotate: [-45, 0],
+        scale: [0.7, 1],
+        opacity: [0, 1],
+        duration: 950,
+        ease: 'outExpo',
+      });
+
+      animate('.marathon-stat', {
+        scale: [0.78, 1],
+        opacity: [0, 1],
+        duration: 780,
+        delay: 100,
+        ease: 'outBack(1.4)',
+      });
+
+      animate('.marathon-reveal', {
+        translateY: [20, 0],
+        opacity: [0, 1],
+        duration: 680,
+        delay: stagger(90, { start: 180 }),
+        ease: 'outExpo',
+      });
+    });
+
+    return () => {
+      scope.revert();
+    };
+  }, []);
+
   return (
-    <div className="flex flex-col items-center justify-between h-full text-center px-6 py-8 relative select-none bg-[#FF4757] text-white">
-      {/* Top Tag */}
-      <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border-[2.5px] border-black shadow-[3px_3px_0px_0px_#000] text-[11px] font-black uppercase text-black tracking-wider">
-        <Hourglass className="w-3.5 h-3.5 text-[#FF4757]" />
-        <span>Extremes • 2026</span>
+    <div
+      ref={rootRef}
+      className="flex flex-col items-center justify-between h-full text-center px-6 pt-3 pb-7 relative select-none bg-[#161724] text-white overflow-hidden"
+    >
+      {/* Sweeping Teams Periwinkle Arcs + Top-Right Op-Art Ring */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 400 700"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-0 w-full h-full opacity-50"
+      >
+        <path
+          d="M-30 510 C 120 430, 260 590, 430 480"
+          fill="none"
+          stroke="#8E93F8"
+          strokeWidth="1.2"
+        />
+        <path
+          d="M-20 555 C 140 480, 280 630, 440 530"
+          fill="none"
+          stroke="#FFFFFF"
+          strokeWidth="0.9"
+        />
+        <g className="marathon-ring" style={{ transformOrigin: '345px 110px' }}>
+          <circle cx="345" cy="110" r="76" fill="none" stroke="#5B5FC7" strokeWidth="14" strokeDasharray="16 12" />
+          <circle cx="345" cy="110" r="48" fill="none" stroke="#5BD400" strokeWidth="7" />
+        </g>
+      </svg>
+
+      {/* Top Label */}
+      <div className="marathon-reveal relative z-10 text-[11px] font-bold uppercase tracking-[0.18em] text-[#8E93F8]">
+        Your Longest Marathon Call
       </div>
 
-      {/* Center Marathon Ticket Box */}
-      <div className="my-auto flex flex-col items-center w-full max-w-xs">
-        <div className="w-full bg-white border-[3.5px] border-black rounded-3xl p-5 shadow-[6px_6px_0px_0px_#000000] text-black text-left relative overflow-hidden">
-          {/* Header Ticket Stamp */}
-          <div className="flex items-center justify-between border-b-[2px] border-dashed border-black pb-2 mb-3">
-            <span className="bg-[#FFE600] border-[2px] border-black px-2 py-0.5 rounded text-[10px] font-black uppercase">
-              Longest Single Call
-            </span>
-            <span className="text-[11px] font-black text-[#5B5FC7]">
-              {stats.longestMeeting.date}
-            </span>
-          </div>
+      {/* Center Oversized Lime Duration */}
+      <div className="relative z-10 my-auto flex flex-col items-center w-full max-w-[300px]">
+        <span className="marathon-reveal px-3 py-1 rounded-full bg-[#5B5FC7]/30 ring-1 ring-[#8E93F8]/40 text-[10px] font-bold uppercase tracking-widest text-white mb-3">
+          {stats.longestMeeting.date}
+        </span>
 
-          <div className="text-4xl font-black tracking-tight text-black mb-1">
-            {stats.longestMeeting.durationFormatted}
-          </div>
-
-          <div className="text-xs font-black text-gray-800 line-clamp-2 mb-2">
-            &ldquo;{stats.longestMeeting.subject}&rdquo;
-          </div>
-
-          <p className="text-[11px] font-bold text-gray-500 italic border-t-[1.5px] border-black/10 pt-2">
-            Apakah baterai headset kamu sampai habis saat panggilan ini berlangsung?
-          </p>
+        <div className="marathon-stat font-display text-[68px] leading-none tracking-[-0.04em] text-[#5BD400]">
+          {stats.longestMeeting.durationFormatted}
         </div>
 
-        {/* Speedrun vs Average Row */}
-        <div className="grid grid-cols-2 gap-2.5 w-full mt-3">
-          <div className="bg-[#FFE600] border-[2.5px] border-black rounded-2xl p-3 shadow-[3px_3px_0px_0px_#000] text-black text-left">
-            <div className="flex items-center gap-1 text-[10px] font-black uppercase mb-1">
-              <Zap className="w-3 h-3 stroke-[3]" />
-              <span>Speedrun</span>
+        <p className="marathon-reveal mt-4 text-base font-extrabold text-white leading-snug line-clamp-2 max-w-[270px]">
+          &ldquo;{stats.longestMeeting.subject}&rdquo;
+        </p>
+
+        <p className="marathon-reveal mt-2 text-xs font-medium text-white/60 max-w-[250px] leading-relaxed">
+          Apakah baterai headset kamu sempat habis saat panggilan ini berlangsung?
+        </p>
+
+        {/* Clean 2-Col Extremes Comparison */}
+        <div className="grid grid-cols-2 gap-3 w-full mt-7">
+          <div className="marathon-reveal rounded-2xl bg-white/7 ring-1 ring-white/10 p-3.5 text-left">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[#F4CA16]">
+              Speedrun
             </div>
-            <div className="text-xl font-black">{stats.shortestMeetingMinutes} min</div>
-            <div className="text-[9px] font-bold text-black/70">Sync tercepat</div>
+            <div className="font-display text-2xl text-white mt-1">
+              {stats.shortestMeetingMinutes}m
+            </div>
+            <div className="text-[10px] text-white/55 font-medium">Sync tercepat</div>
           </div>
 
-          <div className="bg-white border-[2.5px] border-black rounded-2xl p-3 shadow-[3px_3px_0px_0px_#000] text-black text-left">
-            <div className="flex items-center gap-1 text-[10px] font-black uppercase text-[#5B5FC7] mb-1">
-              <Timer className="w-3 h-3 stroke-[3]" />
-              <span>Rata-Rata</span>
+          <div className="marathon-reveal rounded-2xl bg-white/7 ring-1 ring-white/10 p-3.5 text-left">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[#8E93F8]">
+              Average
             </div>
-            <div className="text-xl font-black">{stats.averageMeetingDurationMinutes} min</div>
-            <div className="text-[9px] font-bold text-gray-500">Durasi rata-rata</div>
+            <div className="font-display text-2xl text-white mt-1">
+              {stats.averageMeetingDurationMinutes}m
+            </div>
+            <div className="text-[10px] text-white/55 font-medium">Durasi rata-rata</div>
           </div>
         </div>
       </div>
 
-      {/* Bottom Sticker */}
-      <div className="w-full max-w-xs bg-black border-[2px] border-black rounded-xl py-2 px-3 shadow-[3px_3px_0px_0px_#000] text-xs font-black text-[#FFE600] text-center uppercase tracking-wider">
-        💡 80% dari meeting bisa dipersingkat 15 menit!
+      {/* Bottom White Pill */}
+      <div className="marathon-reveal relative z-10 px-5 py-2 rounded-full bg-white text-[#14151F] text-[11px] font-extrabold shadow-lg">
+        80% meeting bisa dipersingkat 15 menit
       </div>
     </div>
   );

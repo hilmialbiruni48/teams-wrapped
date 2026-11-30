@@ -1,31 +1,32 @@
 'use client';
 
-import React, { Suspense, useState, useEffect } from 'react';
+import React, { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { LandingHero } from '@/components/LandingHero';
-import { AlertCircle, X, ShieldAlert } from 'lucide-react';
+import { X, ShieldAlert } from 'lucide-react';
 import Link from 'next/link';
+
+function formatAuthError(err: string | null): string | null {
+  if (!err) return null;
+  if (err === 'missing_azure_config') {
+    return 'Azure Client ID belum dikonfigurasi di environment variables. Pastikan sudah menambahkan AZURE_CLIENT_ID di Vercel atau .env.local!';
+  }
+  if (err === 'invalid_state') {
+    return 'Sesi login kedaluwarsa atau cookie terblokir. Silakan klik tombol Connect Microsoft Teams sekali lagi.';
+  }
+  if (err.includes('AADSTS50011') || err.includes('redirect_uri') || err.includes('reply URL')) {
+    return 'Redirect URI di Azure Portal tidak cocok. Pastikan di Azure Portal (App Registration -> Authentication -> Web) terdaftar: https://teams-wrapped.vercel.app/api/auth/callback';
+  }
+  if (err.includes('AADSTS90094') || err.includes('admin') || err.includes('consent')) {
+    return 'Kebijakan IT organisasi kantor Anda memblokir izin aplikasi otomatis (Butuh Admin Approval). Anda tetap bisa mencoba fitur lengkap menggunakan Interactive Demo!';
+  }
+  return err;
+}
 
 function HomeContent() {
   const searchParams = useSearchParams();
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
-  useEffect(() => {
-    const err = searchParams.get('error');
-    if (err) {
-      if (err === 'missing_azure_config') {
-        setErrorMsg('Azure Client ID belum dikonfigurasi di environment variables. Pastikan sudah menambahkan AZURE_CLIENT_ID di Vercel atau .env.local!');
-      } else if (err === 'invalid_state') {
-        setErrorMsg('Sesi login kedaluwarsa atau cookie terblokir. Silakan klik tombol Connect Microsoft Teams sekali lagi.');
-      } else if (err.includes('AADSTS50011') || err.includes('redirect_uri') || err.includes('reply URL')) {
-        setErrorMsg('Redirect URI di Azure Portal tidak cocok. Pastikan di Azure Portal (App Registration -> Authentication -> Web) terdaftar: https://teams-wrapped.vercel.app/api/auth/callback');
-      } else if (err.includes('AADSTS90094') || err.includes('admin') || err.includes('consent')) {
-        setErrorMsg('Kebijakan IT organisasi kantor Anda memblokir izin aplikasi otomatis (Butuh Admin Approval). Anda tetap bisa mencoba fitur lengkap menggunakan Interactive Demo!');
-      } else {
-        setErrorMsg(err);
-      }
-    }
-  }, [searchParams]);
+  const [dismissed, setDismissed] = useState(false);
+  const errorMsg = dismissed ? null : formatAuthError(searchParams.get('error'));
 
   return (
     <div className="relative min-h-screen">
@@ -49,7 +50,7 @@ function HomeContent() {
               </div>
             </div>
             <button
-              onClick={() => setErrorMsg(null)}
+              onClick={() => setDismissed(true)}
               className="text-rose-400 hover:text-white p-1"
             >
               <X className="w-4 h-4" />

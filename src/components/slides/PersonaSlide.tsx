@@ -1,79 +1,151 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import { animate, createScope, stagger } from 'animejs';
 import { WrappedStats } from '@/types';
-import { Award, Zap, Check } from 'lucide-react';
 
 interface PersonaSlideProps {
   stats: WrappedStats;
 }
 
 export const PersonaSlide: React.FC<PersonaSlideProps> = ({ stats }) => {
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const persona = stats.persona;
 
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    const scope = createScope({ root }).add(() => {
+      animate('.persona-swirl', {
+        scale: [0.65, 1],
+        rotate: [-28, 0],
+        opacity: [0, 1],
+        duration: 1000,
+        ease: 'outExpo',
+      });
+
+      animate('.persona-frame', {
+        scale: [0.8, 1],
+        translateY: [24, 0],
+        opacity: [0, 1],
+        duration: 800,
+        delay: 120,
+        ease: 'outBack(1.35)',
+      });
+
+      animate('.persona-emoji', {
+        scale: [0.5, 1],
+        rotate: [-12, 0],
+        duration: 750,
+        delay: 280,
+        ease: 'outBack(1.8)',
+      });
+
+      animate('.persona-reveal', {
+        translateY: [20, 0],
+        opacity: [0, 1],
+        duration: 680,
+        delay: stagger(90, { start: 260 }),
+        ease: 'outExpo',
+      });
+    });
+
+    return () => {
+      scope.revert();
+    };
+  }, []);
+
   return (
-    <div className="flex flex-col items-center justify-between h-full text-center px-6 py-8 relative select-none bg-[#1F1B3E] text-white">
-      {/* Top Tag */}
-      <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#00D2A0] border-[2.5px] border-black shadow-[3px_3px_0px_0px_#000] text-[11px] font-black uppercase text-black tracking-wider">
-        <Award className="w-3.5 h-3.5" />
-        <span>Persona Classification • 2026</span>
+    <div
+      ref={rootRef}
+      className="flex flex-col items-center justify-between h-full text-center px-6 pt-3 pb-7 relative select-none bg-[#161724] text-white overflow-hidden"
+    >
+      {/* Top-Left Delicate Organic Teams Periwinkle Line Loops */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 180 220"
+        className="pointer-events-none absolute top-14 -left-8 w-44 h-52 opacity-50"
+      >
+        <path
+          d="M25 180 C 10 110, 95 25, 130 60 C 155 85, 85 170, 25 180 Z"
+          fill="none"
+          stroke="#8E93F8"
+          strokeWidth="1.2"
+        />
+        <path
+          d="M10 140 C 35 65, 135 55, 155 110 C 170 150, 75 185, 10 140 Z"
+          fill="none"
+          stroke="#FFFFFF"
+          strokeWidth="1"
+        />
+      </svg>
+
+      {/* Top-Right Concentric Teams Iris / Gold / Paper Target Swirl (Matches Card #4) */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 220 220"
+        className="persona-swirl pointer-events-none absolute top-14 -right-10 w-56 h-56"
+      >
+        {[98, 84, 70, 56, 42, 28, 14].map((r, idx) => (
+          <circle
+            key={r}
+            cx="118"
+            cy="112"
+            r={r}
+            fill="none"
+            stroke={idx % 3 === 0 ? '#5B5FC7' : idx % 3 === 1 ? '#F4CA16' : '#ECEEFB'}
+            strokeWidth="11"
+          />
+        ))}
+      </svg>
+
+      {/* Top Subtle Eyebrow */}
+      <div className="persona-reveal relative z-10 text-[11px] font-bold uppercase tracking-[0.18em] text-[#8E93F8]">
+        Your Meeting Persona
       </div>
 
-      {/* Neo-Brutalist Trading Card / ID Card */}
-      <div className="my-auto flex flex-col items-center w-full max-w-xs">
-        <div className="w-full bg-white border-[3.5px] border-black rounded-3xl p-5 shadow-[6px_6px_0px_0px_#000000] text-black text-left relative overflow-hidden">
-          {/* Card Header Barcode & Stamp */}
-          <div className="flex items-center justify-between border-b-[2px] border-black pb-2 mb-3">
-            <span className="text-[10px] font-black uppercase tracking-widest text-[#5B5FC7]">
-              Teams ID • 2026
-            </span>
-            <div className="font-mono text-[9px] font-bold tracking-widest text-gray-500">
-              ||| | || ||| ||
-            </div>
+      {/* Center Framed Square Spotlight */}
+      <div className="relative z-10 my-auto flex flex-col items-center w-full max-w-[290px]">
+        <div className="persona-frame w-48 h-48 rounded-lg bg-[#F5F5F2] shadow-2xl flex flex-col items-center justify-center relative overflow-hidden mb-6 ring-2 ring-white/10">
+          <div
+            className="absolute inset-0 opacity-20"
+            style={{
+              background: `radial-gradient(circle at 30% 25%, #5B5FC7, transparent 72%)`,
+            }}
+          />
+          <span className="persona-emoji text-[84px] leading-none relative z-10">
+            {persona.badgeEmoji}
+          </span>
+          <div className="absolute bottom-2.5 px-2.5 py-0.5 rounded-full bg-[#5B5FC7] text-white text-[9px] font-extrabold uppercase tracking-wider">
+            Teams ID • 2026
           </div>
+        </div>
 
-          {/* Photo Frame with Emoji Badge */}
-          <div className="w-full h-28 rounded-2xl bg-[#ECEEFE] border-[2.5px] border-black flex items-center justify-center relative mb-3 shadow-inner">
-            <span className="text-6xl filter drop-shadow-[2px_2px_0px_#000]">
-              {persona.badgeEmoji}
-            </span>
-            <div className="absolute top-2 right-2 bg-[#FFE600] border-[2px] border-black px-2 py-0.5 rounded-md text-[9px] font-black uppercase">
-              CONFIRMED
-            </div>
-          </div>
+        <div className="persona-reveal text-[11px] font-bold uppercase tracking-widest text-[#F4CA16] mb-1">
+          Your top archetype
+        </div>
 
-          {/* Title */}
-          <h2 className="text-2xl font-black uppercase tracking-tight text-black leading-tight">
-            {persona.title}
-          </h2>
+        <h2 className="persona-reveal font-display text-2xl sm:text-[26px] tracking-tight text-white leading-tight mb-2">
+          {persona.title}
+        </h2>
 
-          {/* Tagline Sticker */}
-          <div className="inline-block bg-[#FFE600] border-[2px] border-black px-2.5 py-0.5 rounded-lg text-xs font-black text-black mt-1 mb-2 transform -rotate-1">
-            &ldquo;{persona.tagline}&rdquo;
-          </div>
+        <p className="persona-reveal text-xs font-medium text-white/75 leading-relaxed max-w-[270px]">
+          {persona.description}
+        </p>
 
-          {/* Description */}
-          <p className="text-xs font-bold text-gray-700 leading-snug">
-            {persona.description}
-          </p>
-
-          {/* Micro Trait Badges */}
-          <div className="flex items-center gap-2 mt-3 pt-2 border-t-[2px] border-black text-[10px] font-black uppercase">
-            <div className="flex items-center gap-1 bg-[#ECEEFE] border-[1.5px] border-black px-2 py-0.5 rounded-md">
-              <Check className="w-3 h-3 text-[#5B5FC7] stroke-[3]" />
-              <span>Hosted {stats.organizedPercentage}%</span>
-            </div>
-            <div className="flex items-center gap-1 bg-[#ECEEFE] border-[1.5px] border-black px-2 py-0.5 rounded-md">
-              <Zap className="w-3 h-3 text-amber-500" />
-              <span>{stats.averageMeetingDurationMinutes} min/call</span>
-            </div>
-          </div>
+        <div className="persona-reveal mt-5 inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white text-[#14151F] text-[11px] font-extrabold shadow-lg">
+          <span>Hosted {stats.organizedPercentage}%</span>
+          <span className="text-[#5B5FC7]">•</span>
+          <span>{stats.averageMeetingDurationMinutes} min/call</span>
         </div>
       </div>
 
-      {/* Bottom Sticker */}
-      <div className="w-full max-w-xs bg-[#5B5FC7] border-[2.5px] border-black rounded-2xl py-2 px-3 shadow-[3px_3px_0px_0px_#000] text-xs font-black text-white text-center">
-        Identitas meeting resmi kamu sepanjang tahun 2026.
+      <div className="persona-reveal relative z-10 text-[11px] font-medium text-white/55 italic max-w-[280px]">
+        &ldquo;{persona.tagline}&rdquo;
       </div>
     </div>
   );
