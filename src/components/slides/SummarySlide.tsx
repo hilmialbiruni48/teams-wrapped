@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { WrappedStats } from '@/types';
 import { animate, createScope, stagger } from 'animejs';
 import confetti from 'canvas-confetti';
-import { Share2, RotateCcw, Check, LogIn } from 'lucide-react';
+import { Share2, RotateCcw, Check, LogIn, Download, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { TeamsWrappedCanvas } from '../TeamsWrappedCanvas';
@@ -30,6 +30,13 @@ interface CardTheme {
   dotColorA: string;
   dotColorB: string;
   invertLogo: boolean;
+  // Hex equivalents for 1080x1920 Story PNG export
+  hexBg: string;
+  hexText: string;
+  hexMuted: string;
+  hexBarBg: string;
+  hexBarText: string;
+  hexAccent: string;
 }
 
 const CARD_THEMES: CardTheme[] = [
@@ -46,6 +53,12 @@ const CARD_THEMES: CardTheme[] = [
     dotColorA: '#5B5FC7',
     dotColorB: '#E82538',
     invertLogo: false,
+    hexBg: '#F5F5F2',
+    hexText: '#14151F',
+    hexMuted: 'rgba(20,21,31,0.6)',
+    hexBarBg: '#161724',
+    hexBarText: '#F5F5F2',
+    hexAccent: '#5B5FC7',
   },
   {
     id: 'teams',
@@ -60,6 +73,12 @@ const CARD_THEMES: CardTheme[] = [
     dotColorA: '#F4CA16',
     dotColorB: '#ECEEFB',
     invertLogo: true,
+    hexBg: '#5B5FC7',
+    hexText: '#FFFFFF',
+    hexMuted: 'rgba(255,255,255,0.75)',
+    hexBarBg: '#161724',
+    hexBarText: '#FFFFFF',
+    hexAccent: '#F4CA16',
   },
   {
     id: 'obsidian',
@@ -74,6 +93,12 @@ const CARD_THEMES: CardTheme[] = [
     dotColorA: '#5B5FC7',
     dotColorB: '#5BD400',
     invertLogo: true,
+    hexBg: '#161724',
+    hexText: '#FFFFFF',
+    hexMuted: 'rgba(255,255,255,0.6)',
+    hexBarBg: '#F5F5F2',
+    hexBarText: '#14151F',
+    hexAccent: '#8E93F8',
   },
   {
     id: 'haka',
@@ -88,12 +113,267 @@ const CARD_THEMES: CardTheme[] = [
     dotColorA: '#5BD400',
     dotColorB: '#161724',
     invertLogo: true,
+    hexBg: '#007F6B',
+    hexText: '#FFFFFF',
+    hexMuted: 'rgba(255,255,255,0.75)',
+    hexBarBg: '#161724',
+    hexBarText: '#FFFFFF',
+    hexAccent: '#5BD400',
   },
 ];
 
+// Draws a 1080x1920 (9:16) social-story-ready PNG directly via Canvas 2D (no external capture dependency)
+async function buildStoryPngBlob(
+  stats: WrappedStats,
+  topList: WrappedStats['topCollaborators'],
+  theme: CardTheme
+): Promise<Blob> {
+  const W = 1080;
+  const H = 1920;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas unavailable');
+
+  // Outer Teams Indigo -> Iris gradient backdrop
+  const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+  bgGrad.addColorStop(0, '#2A2D6E');
+  bgGrad.addColorStop(0.55, '#5B5FC7');
+  bgGrad.addColorStop(1, '#007F6B');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle op-art outer circles
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = 22;
+  ctx.setLineDash([36, 26]);
+  ctx.beginPath();
+  ctx.arc(980, 140, 260, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(100, 1780, 280, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  // Centered Summary Poster Card
+  const cx = 86;
+  const cy = 280;
+  const cw = W - cx * 2;
+  const ch = 1320;
+  const radius = 56;
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(10,11,26,0.45)';
+  ctx.shadowBlur = 64;
+  ctx.shadowOffsetY = 28;
+  ctx.fillStyle = theme.hexBg;
+  ctx.beginPath();
+  ctx.roundRect(cx, cy, cw, ch, radius);
+  ctx.fill();
+  ctx.restore();
+
+  // Clip inside card for decorative dots & ring
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(cx, cy, cw, ch, radius);
+  ctx.clip();
+
+  ctx.strokeStyle = theme.dotColorA;
+  ctx.globalAlpha = 0.24;
+  ctx.lineWidth = 24;
+  ctx.setLineDash([30, 24]);
+  ctx.beginPath();
+  ctx.arc(cx + cw - 55, cy + 55, 160, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Spotify Wrapped cascading dots
+  ctx.globalAlpha = 0.9;
+  const dotPoints: Array<[number, number, string]> = [
+    [cx + cw - 125, cy + ch - 260, theme.dotColorA],
+    [cx + cw - 125, cy + ch - 196, theme.dotColorB],
+    [cx + cw - 62, cy + ch - 228, theme.dotColorA],
+    [cx + cw - 62, cy + ch - 164, theme.dotColorB],
+  ];
+  dotPoints.forEach(([dx, dy, color]) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(dx, dy, 24, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.restore();
+
+  const pad = 64;
+  const x0 = cx + pad;
+  let y = cy + 72;
+
+  // Header: HAKA Logo + Teams Wrapped HAKA + Year badge
+  try {
+    const logo = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const img = new window.Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = '/haka-logo.png';
+    });
+    const logoH = 42;
+    const logoW = Math.round((logo.width / logo.height) * logoH);
+    ctx.save();
+    if (theme.invertLogo) ctx.filter = 'brightness(0) invert(1)';
+    ctx.drawImage(logo, x0, y, logoW, logoH);
+    ctx.restore();
+
+    ctx.fillStyle = theme.hexMuted;
+    ctx.font = '800 24px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillText('TEAMS WRAPPED HAKA', x0 + logoW + 20, y + 30);
+  } catch {
+    ctx.fillStyle = theme.hexText;
+    ctx.font = '800 28px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillText('TEAMS WRAPPED HAKA', x0, y + 30);
+  }
+
+  // Year pill
+  ctx.fillStyle = theme.hexBarBg;
+  ctx.beginPath();
+  ctx.roundRect(cx + cw - pad - 126, y - 4, 126, 50, 25);
+  ctx.fill();
+  ctx.fillStyle = theme.hexBarText;
+  ctx.font = '900 26px "Archivo Black", "Plus Jakarta Sans", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(String(stats.year), cx + cw - pad - 63, y + 30);
+  ctx.textAlign = 'left';
+
+  // Hero Minutes Block
+  y += 126;
+  ctx.fillStyle = theme.hexMuted;
+  ctx.font = '700 24px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.fillText('MINUTES IN TEAMS MEETINGS', x0, y);
+
+  y += 112;
+  ctx.fillStyle = theme.hexAccent;
+  ctx.font = '900 112px "Archivo Black", "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(stats.totalMinutes.toLocaleString(), x0, y);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = theme.hexText;
+  ctx.font = '800 34px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.fillText(`${stats.totalHours} hrs`, cx + cw - pad, y - 36);
+  ctx.fillStyle = theme.hexMuted;
+  ctx.font = '600 26px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.fillText(`${stats.totalMeetings} calls`, cx + cw - pad, y);
+  ctx.textAlign = 'left';
+
+  // Divider
+  y += 48;
+  ctx.fillStyle = theme.hexMuted;
+  ctx.globalAlpha = 0.25;
+  ctx.fillRect(x0, y, cw - pad * 2, 2);
+  ctx.globalAlpha = 1;
+
+  // 2-Column Editorial Section: Top 5 Besties + Highlights
+  y += 66;
+  const colRightX = x0 + 470;
+
+  ctx.fillStyle = theme.hexMuted;
+  ctx.font = '800 22px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.fillText('TOP BESTIES', x0, y);
+  ctx.fillText('PERSONA', colRightX, y);
+
+  // Left: Stacked bars 1..5
+  let rowY = y + 26;
+  topList.forEach((collab, idx) => {
+    ctx.fillStyle = theme.hexMuted;
+    ctx.font = '800 26px "Plus Jakarta Sans", system-ui, sans-serif';
+    ctx.fillText(String(idx + 1), x0, rowY + 42);
+
+    const name = collab.name.length > 18 ? `${collab.name.slice(0, 17)}…` : collab.name;
+    ctx.font = '800 30px "Plus Jakarta Sans", system-ui, sans-serif';
+    const textW = Math.min(ctx.measureText(name).width + 32, 395);
+
+    ctx.fillStyle = theme.hexBarBg;
+    ctx.fillRect(x0 + 34, rowY, textW, 56);
+    ctx.fillStyle = theme.hexBarText;
+    ctx.fillText(name, x0 + 50, rowY + 39);
+    rowY += 74;
+  });
+
+  // Right: Persona, Peak Day, Marathon
+  let rY = y + 48;
+  ctx.fillStyle = theme.hexText;
+  ctx.font = '800 32px "Plus Jakarta Sans", system-ui, sans-serif';
+  const personaWords = `${stats.persona.badgeEmoji} ${stats.persona.title}`.split(' ');
+  let line = '';
+  for (const w of personaWords) {
+    const test = line ? `${line} ${w}` : w;
+    if (ctx.measureText(test).width > 300 && line) {
+      ctx.fillText(line, colRightX, rY);
+      rY += 40;
+      line = w;
+    } else {
+      line = test;
+    }
+  }
+  if (line) ctx.fillText(line, colRightX, rY);
+
+  rY += 90;
+  ctx.fillStyle = theme.hexMuted;
+  ctx.font = '800 22px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.fillText('PEAK DAY', colRightX, rY);
+  rY += 42;
+  ctx.fillStyle = theme.hexText;
+  ctx.font = '800 34px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.fillText(stats.busiestDay.dayName, colRightX, rY);
+  rY += 32;
+  ctx.fillStyle = theme.hexMuted;
+  ctx.font = '600 24px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.fillText(`${stats.busiestDay.hours}h total`, colRightX, rY);
+
+  rY += 84;
+  ctx.fillStyle = theme.hexMuted;
+  ctx.font = '800 22px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.fillText('MARATHON', colRightX, rY);
+  rY += 42;
+  ctx.fillStyle = theme.hexText;
+  ctx.font = '800 34px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.fillText(stats.longestMeeting.durationFormatted, colRightX, rY);
+
+  // Card Footer
+  const footY = cy + ch - 68;
+  ctx.fillStyle = theme.hexMuted;
+  ctx.globalAlpha = 0.25;
+  ctx.fillRect(x0, footY - 46, cw - pad * 2, 2);
+  ctx.globalAlpha = 1;
+
+  ctx.fillStyle = theme.hexText;
+  ctx.font = '800 28px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.fillText(stats.userName, x0, footY);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = theme.hexMuted;
+  ctx.font = '700 24px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.fillText('#TEAMSWRAPPEDHAKA', cx + cw - pad, footY);
+  ctx.textAlign = 'left';
+
+  // Bottom story watermark
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.font = '700 28px "Plus Jakarta Sans", system-ui, sans-serif';
+  ctx.fillText(`Teams Wrapped HAKA • ${stats.year}`, W / 2, H - 120);
+
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) resolve(blob);
+      else reject(new Error('Failed to export PNG'));
+    }, 'image/png');
+  });
+}
+
 export const SummarySlide: React.FC<SummarySlideProps> = ({ stats, onReplay, isDemo = false }) => {
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [statusLabel, setStatusLabel] = useState<string | null>(null);
+  const [showSocialLinks, setShowSocialLinks] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [themeId, setThemeId] = useState<CardThemeId>('paper');
   const [displayMinutes, setDisplayMinutes] = useState(stats.totalMinutes);
 
@@ -170,15 +450,78 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({ stats, onReplay, isD
     };
   }, [stats.totalMinutes]);
 
-  const handleShare = async () => {
-    const text = `🎉 My ${stats.year} Teams Wrapped HAKA!\n\n👑 Persona: ${stats.persona.title} ${stats.persona.badgeEmoji}\n⏱️ Minutes in Calls: ${stats.totalMinutes.toLocaleString()} min (${stats.totalHours} hrs / ${stats.totalMeetings} meetings)\n👥 #1 Work Bestie: ${bestie}\n🔥 Busiest Day: ${stats.busiestDay.dayName}\n🏃 Longest Marathon: ${stats.longestMeeting.durationFormatted}`;
+  const shareText = `My ${stats.year} Teams Wrapped HAKA!\n\nPersona: ${stats.persona.title} ${stats.persona.badgeEmoji}\nTime in Calls: ${stats.totalMinutes.toLocaleString()} min (${stats.totalHours} hrs / ${stats.totalMeetings} meetings)\n#1 Work Bestie: ${bestie}\nPeak Day: ${stats.busiestDay.dayName}\nMarathon: ${stats.longestMeeting.durationFormatted}\n#TeamsWrappedHAKA`;
 
-    if (navigator.clipboard) {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
+  const flashStatus = (msg: string) => {
+    setStatusLabel(msg);
+    setTimeout(() => setStatusLabel(null), 2500);
+  };
+
+  const triggerPngDownload = (blob: Blob) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `teams-wrapped-haka-${stats.year}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const handleDownloadPng = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const blob = await buildStoryPngBlob(stats, topList, activeTheme);
+      triggerPngDownload(blob);
+      flashStatus('Saved .PNG!');
+    } catch {
+      flashStatus('Export failed');
+    } finally {
+      setBusy(false);
     }
   };
+
+  const handleShareStory = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const blob = await buildStoryPngBlob(stats, topList, activeTheme);
+      const file = new File([blob], `teams-wrapped-haka-${stats.year}.png`, { type: 'image/png' });
+
+      // Prefer native OS Share Sheet so mobile opens Instagram/WhatsApp/TikTok Story directly with the 9:16 PNG
+      if (typeof navigator !== 'undefined' && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: `Teams Wrapped HAKA ${stats.year}`,
+          text: shareText,
+        });
+        flashStatus('Shared!');
+        return;
+      }
+
+      // Desktop fallback: reveal direct social story/share links + copy caption
+      setShowSocialLinks((prev) => !prev);
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(shareText);
+      }
+      flashStatus('Pilih sosmed / unduh PNG');
+    } catch (err) {
+      // Ignore user dismissing the native share sheet
+      if (err instanceof Error && err.name === 'AbortError') return;
+      setShowSocialLinks(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const encodedText = encodeURIComponent(shareText);
+  const socialLinks = [
+    { label: 'Instagram', href: 'https://www.instagram.com/create/story/' },
+    { label: 'WhatsApp', href: `https://wa.me/?text=${encodedText}` },
+    { label: 'X', href: `https://twitter.com/intent/tweet?text=${encodedText}` },
+    { label: 'LinkedIn', href: `https://www.linkedin.com/feed/?shareActive=true&text=${encodedText}` },
+  ];
 
   return (
     <div
@@ -351,13 +694,53 @@ export const SummarySlide: React.FC<SummarySlideProps> = ({ stats, onReplay, isD
 
       {/* Bottom Spotify Pill Actions */}
       <div className="relative z-10 w-full max-w-[336px] space-y-2">
-        <button
-          onClick={handleShare}
-          className="summary-action w-full py-3 px-5 rounded-full bg-white hover:bg-[#ECEEFB] text-[#14151F] font-extrabold text-xs tracking-wide shadow-xl flex items-center justify-center gap-2 transition-colors"
-        >
-          {copied ? <Check className="w-4 h-4 text-[#007F6B]" /> : <Share2 className="w-4 h-4 text-[#5B5FC7]" />}
-          <span>{copied ? 'Copied to clipboard!' : 'Share this story'}</span>
-        </button>
+        {showSocialLinks && (
+          <div className="grid grid-cols-4 gap-1.5 bg-[#161724]/90 backdrop-blur-sm p-1.5 rounded-2xl ring-1 ring-white/15">
+            {socialLinks.map((s) => (
+              <a
+                key={s.label}
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="py-1.5 px-1 rounded-xl bg-white/10 hover:bg-[#5B5FC7] text-white text-[10px] font-bold flex items-center justify-center gap-1 transition-colors"
+              >
+                <span>{s.label}</span>
+                <ExternalLink className="w-2.5 h-2.5 opacity-75" />
+              </a>
+            ))}
+          </div>
+        )}
+
+        <div className="summary-action flex items-center gap-2">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={(e) => {
+              e.stopPropagation();
+              void handleShareStory();
+            }}
+            className="flex-1 py-3 px-4 rounded-full bg-white hover:bg-[#ECEEFB] disabled:opacity-70 text-[#14151F] font-extrabold text-xs tracking-wide shadow-xl flex items-center justify-center gap-2 transition-colors"
+          >
+            {statusLabel ? <Check className="w-4 h-4 text-[#007F6B]" /> : <Share2 className="w-4 h-4 text-[#5B5FC7]" />}
+            <span>{statusLabel ?? 'Share this story'}</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={busy}
+            onClick={(e) => {
+              e.stopPropagation();
+              void handleDownloadPng();
+            }}
+            title="Download Story PNG (1080x1920)"
+            aria-label="Download Story PNG"
+            className="py-3 px-4 rounded-full bg-[#161724] hover:bg-[#23253a] disabled:opacity-70 text-white font-extrabold text-xs shadow-xl flex items-center justify-center gap-1.5 transition-colors shrink-0"
+          >
+            <Download className="w-4 h-4 text-[#5BD400]" />
+            <span>.PNG</span>
+          </button>
+        </div>
 
         <div className="summary-action flex items-center gap-2">
           <button
